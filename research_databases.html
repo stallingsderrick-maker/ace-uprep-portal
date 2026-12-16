@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Detroit Research Database Directory</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#f4f6fa;font-family:'Segoe UI',Arial,sans-serif;color:#1a2340;}
+
+.header{background:linear-gradient(135deg,#1e3a7a,#122458);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #2a5ccf;}
+.header h1{font-size:17px;font-weight:800;color:#fff;}
+.header h1 span{color:#ffd040;}
+.header .sub{font-size:10px;color:#9bb4e8;margin-top:3px;}
+.nav-link{color:#ffd040;font-size:11px;font-weight:700;text-decoration:none;border:1px solid #ffd040;padding:5px 10px;border-radius:4px;}
+
+/* SEARCH BAR */
+.search-bar{background:#1e3a7a;padding:16px 28px;display:flex;gap:12px;align-items:center;}
+.search-bar input{flex:1;padding:10px 14px;border-radius:6px;border:none;font-size:13px;font-family:'Segoe UI',Arial,sans-serif;}
+.search-bar button{padding:10px 20px;background:#ffd040;color:#1a2340;font-weight:800;font-size:12px;border:none;border-radius:6px;cursor:pointer;}
+.search-bar .hint{font-size:11px;color:#9bb4e8;}
+
+/* FILTERS */
+.filter-bar{background:#fff;border-bottom:1px solid #dde3f0;padding:10px 28px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.filter-btn{padding:5px 12px;border-radius:20px;border:1px solid #c8d4f0;font-size:11px;font-weight:700;cursor:pointer;background:#fff;color:#445566;transition:all 0.15s;}
+.filter-btn.active{background:#1e3a7a;color:#fff;border-color:#1e3a7a;}
+.filter-label{font-size:10px;text-transform:uppercase;color:#778899;font-weight:700;margin-right:4px;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;padding:20px 24px;}
+
+.card{background:#fff;border:1px solid #dde3f0;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.05);transition:box-shadow 0.2s;}
+.card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.card-header{padding:12px 14px 10px;border-bottom:1px solid #eef1f8;display:flex;align-items:flex-start;gap:10px;}
+.card-icon{font-size:20px;line-height:1;flex-shrink:0;margin-top:1px;}
+.card-title{font-size:13px;font-weight:800;color:#1e3a7a;line-height:1.3;}
+.card-org{font-size:10px;color:#778899;margin-top:2px;}
+.card-body{padding:10px 14px;}
+.card-desc{font-size:11px;color:#445566;line-height:1.6;margin-bottom:8px;}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;}
+
+/* Category colors */
+.t-contracts{background:#dbeafe;color:#1e40af;}
+.t-entities{background:#d1fae5;color:#065f46;}
+.t-courts{background:#fee2e2;color:#991b1b;}
+.t-property{background:#fef3c7;color:#92400e;}
+.t-people{background:#ede9fe;color:#5b21b6;}
+.t-erate{background:#e0f2fe;color:#0369a1;}
+.t-federal{background:#fce7f3;color:#9d174d;}
+.t-news{background:#f3f4f6;color:#374151;}
+.t-detroit{background:#ffedd5;color:#9a3412;}
+
+/* Priority */
+.priority-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.p-critical{background:#cc2200;}
+.p-high{background:#cc6600;}
+.p-medium{background:#1e3a7a;}
+.p-low{background:#aaa;}
+
+.search-links{display:flex;flex-wrap:wrap;gap:4px;}
+.sl{display:inline-block;padding:4px 10px;border-radius:4px;font-size:10px;font-weight:700;text-decoration:none;color:#fff;cursor:pointer;}
+.sl-blue{background:#0a66c2;}
+.sl-green{background:#1a6633;}
+.sl-orange{background:#cc6600;}
+.sl-purple{background:#5b21b6;}
+.sl-red{background:#cc2200;}
+.sl-teal{background:#0369a1;}
+.sl-gray{background:#445566;}
+.sl-gold{background:#8b6914;}
+
+/* Category section headers */
+.section-header{padding:12px 24px 4px;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#1e3a7a;font-weight:800;border-top:2px solid #c8d4f0;margin-top:4px;grid-column:1/-1;}
+
+/* Stats */
+.stats{background:#fff;border-bottom:1px solid #dde3f0;padding:10px 28px;display:flex;gap:24px;}
+.stat-item{font-size:11px;color:#445566;}<br>.stat-item strong{color:#1e3a7a;}
+
+.no-results{text-align:center;padding:40px;color:#778899;font-size:14px;grid-column:1/-1;}
+
+a{color:inherit;text-decoration:none;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>DETROIT RESEARCH <span>DATABASE DIRECTORY</span></h1>
+    <div class="sub">Every public database to check when investigating a person, company, or contract in Detroit / Wayne / Oakland / Macomb counties — Updated Dec 16, 2026</div>
+  </div>
+  <a class="nav-link" href="intel_index.html">← Master Index</a>
+</div>
+
+<div class="search-bar">
+  <div>
+    <div class="hint">Search target name or company (pre-fills all links below)</div>
+  </div>
+  <input type="text" id="searchTarget" placeholder='Enter name or company (e.g., "Nerds Xpress" or "Dustin Barlow")' oninput="updateLinks()">
+  <button onclick="updateLinks()">Update All Links</button>
+</div>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter by:</span>
+  <button class="filter-btn active" onclick="filterCards('all',this)">All (<span id="count-all">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('contracts',this)">📋 Contracts (<span id="count-contracts">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('entities',this)">🏢 Business Entities (<span id="count-entities">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('courts',this)">⚖ Courts (<span id="count-courts">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('property',this)">🏠 Property/UCC (<span id="count-property">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('people',this)">👤 People (<span id="count-people">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('erate',this)">📡 E-Rate (<span id="count-erate">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('federal',this)">🇺🇸 Federal (<span id="count-federal">0</span>)</button>
+  <button class="filter-btn" onclick="filterCards('news',this)">📰 News/Media (<span id="count-news">0</span>)</button>
+</div>
+
+<div class="stats">
+  <span class="stat-item"><strong id="visible-count">0</strong> databases shown</span>
+  <span class="stat-item">🔴 Critical = check every time &nbsp;|&nbsp; 🟠 High = check for contracts &nbsp;|&nbsp; 🔵 Medium = check for deep dives &nbsp;|&nbsp; ⚪ Low = specialized</span>
+</div>
+
+<div class="grid" id="cardGrid"></div>
+
+<script>
+const DB = [
+
+// ============================================================
+// DETROIT CITY CONTRACTS
+// ============================================================
+{cat:'contracts',priority:'critical',icon:'🏛',title:'DPSCD Procurement Contracts',org:'Detroit Public Schools Community District',
+desc:'Official live database of ALL DPSCD vendor contracts with direct PDF download links. The source Sterling flagged. Search by company name. Contains security, tech, cabling, devices, facilities, and all other contracts. Best source for Nerds Express, Learning Consultants, Mobile Communications America, etc.',
+tags:['contracts','dpscd','detroit','schools'],
+links:[
+  {label:'Open Database',url:'https://detroitk12org.finalsite.com/about-dpscd/transparency-reports/procurement-contracts',cls:'sl-green'},
+  {label:'Direct Download API',url:'https://api2.detroitk12.org/contracts/download/',cls:'sl-teal'},
+  {label:'BoardDocs Agendas',url:'https://go.boarddocs.com/mi/detroit/Board.nsf/Public',cls:'sl-blue'},
+]},
+
+{cat:'contracts',priority:'critical',icon:'🏛',title:'City of Detroit — Open Data Portal',org:'City of Detroit',
+desc:'Searchable database of City of Detroit contracts, spending, vendor payments, and procurement awards. Find every contract Nerds Xpress, any other vendor, has with the City of Detroit proper (DoIT, DDOT, Parks, etc.).',
+tags:['contracts','city of detroit','procurement'],
+links:[
+  {label:'Open Data Portal',url:'https://data.detroitmi.gov',cls:'sl-green'},
+  {label:'Contracts Dataset',url:'https://data.detroitmi.gov/browse?category=Government+%26+Finance',cls:'sl-blue'},
+  {label:'OCP (Office of Contracting)',url:'https://detroitmi.gov/departments/office-contracting-and-procurement',cls:'sl-orange'},
+]},
+
+{cat:'contracts',priority:'critical',icon:'🏛',title:'Detroit City Council Minutes & Agendas',org:'City of Detroit City Council',
+desc:'All contract approvals over certain thresholds must be approved by City Council and appear in public meeting minutes. CRITICAL for finding contracts that do not appear in procurement portals — especially large awards, sole-source bids, and emergency purchases. Nerds Xpress $750K PO (Nov 2024) was confirmed here.',
+tags:['contracts','city of detroit','council approval'],
+links:[
+  {label:'Council Meetings (Legistar)',url:'https://detroit.legistar.com/Calendar.aspx',cls:'sl-green'},
+  {label:'Meeting Minutes Search',url:'https://detroit.legistar.com/Legislation.aspx',cls:'sl-blue'},
+  {label:'City Council Home',url:'https://detroitmi.gov/government/city-council',cls:'sl-orange'},
+]},
+
+{cat:'contracts',priority:'high',icon:'🏛',title:'Wayne County Procurement & Contracts',org:'Wayne County Government',
+desc:'Wayne County\'s vendor contracts, bids, and awards. Covers County government (not City of Detroit), including county facilities, health, parks, roads. Use to find vendors working county-level contracts in Wayne County.',
+tags:['contracts','wayne county','procurement'],
+links:[
+  {label:'Wayne County Procurement',url:'https://www.waynecounty.com/government/purchasing/bid-opportunities.aspx',cls:'sl-green'},
+  {label:'Wayne County Contracts',url:'https://www.waynecounty.com/government/purchasing/vendor-information.aspx',cls:'sl-blue'},
+]},
+
+{cat:'contracts',priority:'high',icon:'🏛',title:'Oakland County Purchasing',org:'Oakland County Government',
+desc:'Oakland County vendor contracts, bid notices, and awards. Southfield (home of Dustin Barlow / Nerds Xpress / Corsa) is in Oakland County. Many suburban school districts and municipalities here.',
+tags:['contracts','oakland county','procurement'],
+links:[
+  {label:'Oakland County Purchasing',url:'https://www.oakgov.com/purchasing/Pages/default.aspx',cls:'sl-green'},
+  {label:'Oakland County Bids',url:'https://www.oakgov.com/purchasing/Pages/bid-opportunities.aspx',cls:'sl-blue'},
+]},
+
+{cat:'contracts',priority:'high',icon:'🏛',title:'Michigan SIGMA / State Procurement',org:'Michigan Department of Technology, Management and Budget',
+desc:'Michigan\'s central procurement system. Covers all state agency contracts. School districts and local governments often piggyback on state contracts (MiDEAL). Search by vendor to find any state-level contracts.',
+tags:['contracts','michigan state','procurement'],
+links:[
+  {label:'SIGMA Vendor Self-Service',url:'https://sigma.michigan.gov/webapp/PRDVSS2X1/AltSelfService',cls:'sl-green'},
+  {label:'MiDEAL (Cooperative Purchasing)',url:'https://www.michigan.gov/dtmb/procurement/mideal',cls:'sl-blue'},
+  {label:'MI Transparency Portal',url:'https://www.michigan.gov/opengov',cls:'sl-orange'},
+]},
+
+{cat:'contracts',priority:'high',icon:'🏛',title:'Michigan Open Book (State Spending)',org:'Michigan Treasury',
+desc:'Michigan\'s checkbook-level spending transparency portal. See all state payments to vendors, by agency, by year. Great for finding state-funded contracts that flow through MDOE, MDE, or other agencies to local vendors.',
+tags:['contracts','michigan state','spending transparency'],
+links:[
+  {label:'Michigan Open Book',url:'https://www.michigan.gov/opengov/0,1607,7-138-74002---,00.html',cls:'sl-green'},
+  {label:'MI Spending Transparency',url:'https://www.michigan.gov/transparency/0,4680,7-280---,00.html',cls:'sl-blue'},
+]},
+
+{cat:'contracts',priority:'medium',icon:'🏛',title:'MITN — Michigan Bid Notifications',org:'Michigan Intergovernmental Trade Network',
+desc:'Statewide bid aggregator — covers ALL Michigan government entities (cities, counties, school districts, transit authorities, water authorities). See active bids and historical awards. Great for finding which districts use a particular vendor.',
+tags:['contracts','michigan','bids','statewide'],
+links:[
+  {label:'MITN Portal',url:'https://www.mitn.info',cls:'sl-green'},
+]},
+
+{cat:'contracts',priority:'medium',icon:'🏛',title:'BidNet / Periscope S2G',org:'BidNet Direct',
+desc:'National government bid aggregator with strong Michigan coverage. Find historical RFPs, bid results, and vendor lists for local government contracts. Use for school districts and municipalities outside DPSCD.',
+tags:['contracts','michigan','bids'],
+links:[
+  {label:'BidNet Michigan',url:'https://www.bidnetdirect.com/michigan',cls:'sl-green'},
+]},
+
+{cat:'contracts',priority:'medium',icon:'🏛',title:'Macomb County Purchasing',org:'Macomb County Government',
+desc:'Macomb County contracts, bids, and awards. Covers eastern suburban Detroit metro (Warren, Sterling Heights, St. Clair Shores).',
+tags:['contracts','macomb county','procurement'],
+links:[
+  {label:'Macomb Purchasing',url:'https://www.macombgov.org/purchasing',cls:'sl-green'},
+]},
+
+// ============================================================
+// BUSINESS ENTITIES
+// ============================================================
+{cat:'entities',priority:'critical',icon:'🏢',title:'Michigan LARA Business Entity Search',org:'Michigan Dept of Licensing & Regulatory Affairs',
+desc:'THE primary source for Michigan business entity registrations — LLCs, corporations, partnerships. Find registered agent, resident agent, formation date, registered address, annual filings, status (active/dissolved/revoked). Used to find Corsa, D&C Executive Exports, Nerds Xpress Group, Barlow Enterprises.',
+tags:['entities','michigan','llc','corporation'],
+links:[
+  {label:'LARA Business Search',url:'https://cofs.lara.state.mi.us/SearchApi/Search/Search',cls:'sl-green',search:true,searchUrl:'https://cofs.lara.state.mi.us/SearchApi/Search/Search?entityName={q}&entityId=&filingId=&dateFrom=&dateTo='},
+]},
+
+{cat:'entities',priority:'critical',icon:'🏢',title:'Florida Division of Corporations (Sunbiz)',org:'Florida Secretary of State',
+desc:'Florida business entity registrations. Used to find SecureTech Enterprises and Fact Finders Nerds Xpress Collaborative — both Barlow Florida entities. Also useful when Michigan entities have Florida addresses or Florida-based partners.',
+tags:['entities','florida','llc','corporation'],
+links:[
+  {label:'Sunbiz Entity Search',url:'https://search.sunbiz.org/Inquiry/CorporationSearch/ByName',cls:'sl-green',search:true,searchUrl:'https://search.sunbiz.org/Inquiry/CorporationSearch/ByName?searchNameOrder={q}'},
+]},
+
+{cat:'entities',priority:'high',icon:'🏢',title:'OpenCorporates',org:'OpenCorporates (Global)',
+desc:'Aggregates business registrations from 140+ jurisdictions worldwide. Single search finds entities across all 50 states plus international. Great for finding shell companies and entities spread across multiple states.',
+tags:['entities','national','llc','corporation'],
+links:[
+  {label:'OpenCorporates Search',url:'https://opencorporates.com/companies',cls:'sl-green',search:true,searchUrl:'https://opencorporates.com/companies?q={q}&utf8=%E2%9C%93&commit=Go&jurisdiction_code=us_mi'},
+]},
+
+{cat:'entities',priority:'high',icon:'🏢',title:'IRS Tax-Exempt Organization Search',org:'Internal Revenue Service',
+desc:'Find all 501(c)(3) and other tax-exempt organizations. Check if a nonprofit is legitimate, see their EIN, filing status, Form 990s, and revenue. Use for nonprofits claiming to be partners of public agencies.',
+tags:['entities','nonprofit','irs','tax exempt'],
+links:[
+  {label:'IRS EO Search',url:'https://apps.irs.gov/app/eos/',cls:'sl-green',search:true,searchUrl:'https://apps.irs.gov/app/eos/allSearch.do?ein1=&names={q}&limit=25'},
+  {label:'ProPublica Nonprofit Explorer',url:'https://projects.propublica.org/nonprofits/',cls:'sl-blue',search:true,searchUrl:'https://projects.propublica.org/nonprofits/search?q={q}'},
+]},
+
+{cat:'entities',priority:'medium',icon:'🏢',title:'Michigan SOS Business/UCC Records',org:'Michigan Secretary of State',
+desc:'Michigan Secretary of State — additional business records, registered voter/officer info, and UCC filings (liens on equipment, vehicles, assets). UCC filings reveal what assets a company has pledged as collateral, which creditors are owed money, and financial stress indicators.',
+tags:['entities','michigan','ucc','liens'],
+links:[
+  {label:'MI SOS Business Search',url:'https://www.michigan.gov/sos/0,4670,7-127-1633_8721-25878--,00.html',cls:'sl-green'},
+  {label:'MI UCC Search',url:'https://www.michigan.gov/sos/0,4670,7-127-1633_8721-23757--,00.html',cls:'sl-blue'},
+]},
+
+{cat:'entities',priority:'medium',icon:'🏢',title:'BBB — Better Business Bureau',org:'BBB Detroit & Eastern Michigan',
+desc:'BBB accreditation status, complaints, reviews, and ratings. Check for unresolved complaints, pattern of complaints, or revoked accreditation. Also shows years in business and business type.',
+tags:['entities','complaints','ratings'],
+links:[
+  {label:'BBB Detroit Search',url:'https://www.bbb.org/search?find_loc=Detroit%2C+MI&find_text=',cls:'sl-green',search:true,searchUrl:'https://www.bbb.org/search?find_loc=Detroit%2C+MI&find_text={q}'},
+]},
+
+{cat:'entities',priority:'low',icon:'🏢',title:'Dun & Bradstreet (D&B / DUNS)',org:'Dun & Bradstreet',
+desc:'D&B business credit profiles, DUNS numbers, company size, revenue estimates, payment history. D&B numbers are required for many government contracts (now transitioning to UEI/SAM). Use to verify company financial health.',
+tags:['entities','credit','financial','duns'],
+links:[
+  {label:'D&B Business Search',url:'https://www.dnb.com/business-directory/company-information.html',cls:'sl-gray'},
+]},
+
+// ============================================================
+// COURT RECORDS
+// ============================================================
+{cat:'courts',priority:'critical',icon:'⚖',title:'PACER — Federal Court Records',org:'U.S. Courts',
+desc:'Federal court case search — criminal, civil, bankruptcy, appellate. ESSENTIAL for finding federal fraud cases, federal contracts disputes, federal agency enforcement. Used to confirm John Draper II conviction (US v. Draper, 2:19-cr-20746 EDMI). Search by name or company.',
+tags:['courts','federal','criminal','civil','bankruptcy'],
+links:[
+  {label:'PACER Case Search',url:'https://pcl.uscourts.gov/pcl/pages/search/findCase.jsf',cls:'sl-red'},
+  {label:'Michigan Federal Court (EDMI)',url:'https://www.mied.uscourts.gov/',cls:'sl-red'},
+]},
+
+{cat:'courts',priority:'critical',icon:'⚖',title:'Michigan Courts Case Search',org:'Michigan Supreme Court / SCAO',
+desc:'Michigan state court case search — covers all 83 counties. Find civil cases (breach of contract, fraud, collections), criminal cases, and domestic relations. Use for the 2026-CB case (Corsa litigation) and any other state-level litigation against vendors.',
+tags:['courts','michigan state','civil','criminal'],
+links:[
+  {label:'Michigan Court Case Search',url:'https://courts.michigan.gov/opinions_orders/case_search/pages/default.aspx',cls:'sl-red'},
+  {label:'Wayne County Circuit Court',url:'https://www.3rdcc.org/',cls:'sl-orange'},
+  {label:'Oakland County Circuit Court',url:'https://www.oakgov.com/courts/circuit/',cls:'sl-orange'},
+]},
+
+{cat:'courts',priority:'high',icon:'⚖',title:'Wayne County Circuit Court — Civil Division',org:'Third Judicial Circuit, Wayne County',
+desc:'Wayne County civil court — largest court in Michigan. Filed cases, judgments, liens, garnishments. Where most Detroit-area civil disputes are filed. The 2026-CB case may be filed here if the CB suffix means Circuit Court-B division.',
+tags:['courts','wayne county','civil'],
+links:[
+  {label:'Wayne County Clerk',url:'https://www.waynecounty.com/elected/clerk/court-records.aspx',cls:'sl-red'},
+  {label:'3rd Circuit Court',url:'https://www.3rdcc.org/',cls:'sl-orange'},
+]},
+
+{cat:'courts',priority:'medium',icon:'⚖',title:'Michigan FARA / Attorney General Actions',org:'Michigan Attorney General',
+desc:'Michigan AG enforcement actions, consumer protection complaints, charity fraud cases, and corporate misconduct. Good for companies that have had enforcement actions related to public contracts.',
+tags:['courts','michigan','attorney general','enforcement'],
+links:[
+  {label:'MI AG Enforcement',url:'https://www.michigan.gov/ag',cls:'sl-red'},
+  {label:'Charitable Trust Section',url:'https://www.michigan.gov/ag/consumer-protection/charitable-trust-section',cls:'sl-orange'},
+]},
+
+{cat:'courts',priority:'medium',icon:'⚖',title:'FOIA Requests — City of Detroit',org:'City of Detroit',
+desc:'Freedom of Information Act requests to the City of Detroit. Use to request contract documents, bid evaluations, vendor correspondence, and internal communications that are not publicly posted. Powerful for finding bid manipulation, sole-source justifications, and internal deliberations.',
+tags:['courts','foia','city of detroit'],
+links:[
+  {label:'Detroit FOIA Portal',url:'https://detroitmi.gov/departments/law-department/foia-requests',cls:'sl-orange'},
+]},
+
+{cat:'courts',priority:'medium',icon:'⚖',title:'FOIA Requests — DPSCD',org:'Detroit Public Schools Community District',
+desc:'FOIA requests to DPSCD for bid documents, vendor evaluation scores, contract modifications, and internal communications related to procurements. The Sept 2023 sole-bid Nerds Express scoring (40 points) came from a FOIA-type disclosure.',
+tags:['courts','foia','dpscd'],
+links:[
+  {label:'DPSCD FOIA',url:'https://www.detroitk12.org/about-dpscd/freedom-of-information-act',cls:'sl-orange'},
+]},
+
+// ============================================================
+// PROPERTY & UCC
+// ============================================================
+{cat:'property',priority:'high',icon:'🏠',title:'Wayne County Register of Deeds',org:'Wayne County, Michigan',
+desc:'Property records, deed transfers, mortgage filings, and property tax liens for Wayne County (Detroit). Search by person name or company to find all owned properties. Also has UCC filings. Used to verify addresses, find shell company real estate, and check for tax delinquency.',
+tags:['property','wayne county','real estate','liens'],
+links:[
+  {label:'Wayne County Deeds Search',url:'https://www.waynecounty.com/elected/register-of-deeds/online-search.aspx',cls:'sl-gold',search:true,searchUrl:'https://roam.waynecounty.com/'},
+]},
+
+{cat:'property',priority:'high',icon:'🏠',title:'Oakland County Register of Deeds',org:'Oakland County, Michigan',
+desc:'Property records for Oakland County (Southfield, Troy, Pontiac, Birmingham). Dustin Barlow\'s home (23501 Coventry Woods Ln, Southfield) and Corsa Executive Holdings (25240 Lahser Rd, Southfield) are both in Oakland County. Verify ownership, liens, and tax status.',
+tags:['property','oakland county','real estate','liens'],
+links:[
+  {label:'Oakland County Deed Search',url:'https://www.oakgov.com/mgtbud/assessing/Pages/property-search.aspx',cls:'sl-gold',search:true,searchUrl:'https://www.oakgov.com/mgtbud/assessing/Pages/property-search.aspx'},
+  {label:'Oakland Register of Deeds',url:'https://www.oakgov.com/clerk/register-of-deeds',cls:'sl-orange'},
+]},
+
+{cat:'property',priority:'medium',icon:'🏠',title:'Detroit Property Viewer (City Assessor)',org:'City of Detroit',
+desc:'Detroit\'s parcel viewer and property records — ownership, assessed value, tax status, blight violations, permits. Good for verifying addresses companies list on contracts and checking if those properties are active, abandoned, or blighted.',
+tags:['property','detroit','real estate','assessor'],
+links:[
+  {label:'Detroit Property Viewer',url:'https://detroitmi.gov/departments/housing-and-revitalization-department/detroit-property-viewer',cls:'sl-gold',search:true,searchUrl:'https://www.detroitmi.gov/departments/housing-and-revitalization-department/detroit-property-viewer'},
+]},
+
+{cat:'property',priority:'medium',icon:'🏠',title:'Macomb County Register of Deeds',org:'Macomb County, Michigan',
+desc:'Property records for Macomb County (Warren, Sterling Heights, Clinton Twp, St. Clair Shores).',
+tags:['property','macomb county','real estate'],
+links:[
+  {label:'Macomb Deeds Search',url:'https://www.macombgov.org/RegisterofDeeds',cls:'sl-gold'},
+]},
+
+// ============================================================
+// PEOPLE INTELLIGENCE
+// ============================================================
+{cat:'people',priority:'critical',icon:'👤',title:'ZoomInfo',org:'ZoomInfo (Commercial)',
+desc:'Professional contact database — email addresses, phone numbers, job titles, employment history, company org charts. Used extensively for Scott Reitman, Michael Pacioni, Anthony Dooley, Dakota Perry, etc. Best for identifying key people at target companies.',
+tags:['people','contacts','email','phone'],
+links:[
+  {label:'ZoomInfo Search',url:'https://www.zoominfo.com/',cls:'sl-purple',search:true,searchUrl:'https://www.zoominfo.com/companies?companyName={q}'},
+]},
+
+{cat:'people',priority:'critical',icon:'👤',title:'LinkedIn',org:'LinkedIn / Microsoft',
+desc:'Professional profiles, employment history, connections, company pages. Essential for verifying job titles, tracking career moves (who left NX, who joined LCI), and identifying relationships. Use to track if Scott Reitman\'s profile has changed away from Nerds Xpress.',
+tags:['people','employment','connections','career'],
+links:[
+  {label:'LinkedIn People Search',url:'https://www.linkedin.com/search/results/people/',cls:'sl-blue',search:true,searchUrl:'https://www.linkedin.com/search/results/people/?keywords={q}'},
+  {label:'LinkedIn Company Search',url:'https://www.linkedin.com/search/results/companies/',cls:'sl-blue',search:true,searchUrl:'https://www.linkedin.com/search/results/companies/?keywords={q}'},
+]},
+
+{cat:'people',priority:'high',icon:'👤',title:'RocketReach',org:'RocketReach (Commercial)',
+desc:'Professional contact finder — emails, phones, LinkedIn URLs, job history. Used to find Dakota Perry, Scott Reitman contact info. Good complement to ZoomInfo.',
+tags:['people','contacts','email','phone'],
+links:[
+  {label:'RocketReach Search',url:'https://rocketreach.co/search',cls:'sl-purple',search:true,searchUrl:'https://rocketreach.co/search?searchType=people&query={q}'},
+]},
+
+{cat:'people',priority:'high',icon:'👤',title:'The Org — Company Org Charts',org:'The Org',
+desc:'Crowdsourced org charts showing who reports to who at companies. Used to find Scott Reitman\'s role at Nerds Xpress. Good for seeing reporting structure and identifying other employees.',
+tags:['people','org chart','employment'],
+links:[
+  {label:'The Org Search',url:'https://theorg.com/search',cls:'sl-purple',search:true,searchUrl:'https://theorg.com/search?query={q}'},
+]},
+
+{cat:'people',priority:'high',icon:'👤',title:'SignalHire',org:'SignalHire (Commercial)',
+desc:'Contact finder and company directory. Good fallback when ZoomInfo/RocketReach don\'t have the data. Has Nerds Xpress company profile.',
+tags:['people','contacts','email'],
+links:[
+  {label:'SignalHire Search',url:'https://www.signalhire.com/',cls:'sl-purple',search:true,searchUrl:'https://www.signalhire.com/companies/{q}'},
+]},
+
+{cat:'people',priority:'medium',icon:'👤',title:'Michigan Voter Registration (Public Records)',org:'Michigan Secretary of State',
+desc:'Michigan voter registration is a public record. Can verify name, address, and party affiliation. Useful for confirming addresses when other records are thin.',
+tags:['people','michigan','voter','address'],
+links:[
+  {label:'MI Voter Registration Lookup',url:'https://mvic.sos.state.mi.us/',cls:'sl-gray'},
+]},
+
+{cat:'people',priority:'medium',icon:'👤',title:'Michigan Professional License Lookup',org:'Michigan LARA',
+desc:'Check if a person holds an active Michigan professional license — contractor, electrician, plumber, engineer, real estate broker, insurance agent, etc. Useful for verifying credentials claimed in bids or marketing materials. John Draper II was confirmed NOT a licensed MI realtor here.',
+tags:['people','michigan','license','credentials'],
+links:[
+  {label:'LARA License Search',url:'https://aca-prod.accela.com/MILARA/GeneralProperty/PropertyLookUp.aspx',cls:'sl-green',search:true,searchUrl:'https://aca-prod.accela.com/MILARA/GeneralProperty/PropertyLookUp.aspx'},
+]},
+
+{cat:'people',priority:'low',icon:'👤',title:'Forbes Business Council Profiles',org:'Forbes',
+desc:'Forbes Business Council members (application-based). Found Gannon Pacioni (CEO, Learning Consultants) here. Good for executive-level subjects who self-promote through Forbes.',
+tags:['people','executives','credibility'],
+links:[
+  {label:'Forbes BC Search',url:'https://councils.forbes.com/members',cls:'sl-gray',search:true,searchUrl:'https://councils.forbes.com/members?search={q}'},
+]},
+
+// ============================================================
+// E-RATE / FEDERAL ED
+// ============================================================
+{cat:'erate',priority:'critical',icon:'📡',title:'USAC E-Rate Program (EPC)',org:'Universal Service Administrative Company',
+desc:'THE source for all E-Rate data — Form 470 postings (bids), Form 471 funding requests, commitments, denials, and service provider info. Search by SPIN number, school name, vendor, or state. Used to find Nerds Xpress SPIN 143052558 and $67K+ in denials.',
+tags:['erate','usac','schools','federal','telecommunications'],
+links:[
+  {label:'E-Rate Productivity Center',url:'https://forms.universalservice.org/portal/',cls:'sl-teal'},
+  {label:'USAC Open Data (Form 471)',url:'https://opendata.usac.org/E-rate/E-Rate-Program-Funded-Requests-471-Data/jp7a-89nd',cls:'sl-teal'},
+  {label:'USAC SPIN Search',url:'https://www.usac.org/e-rate/service-providers/spin-search/',cls:'sl-teal'},
+]},
+
+{cat:'erate',priority:'critical',icon:'📡',title:'E-Rate Connect — Provider Directory',org:'E-Rate Connect (Aggregator)',
+desc:'E-Rate service provider directory and profiles. Shows which school districts a provider has worked with, their SPIN number, and E-Rate history. Used to find Nerds Xpress profile (SPIN 143052558) and their list of district clients.',
+tags:['erate','usac','service providers','schools'],
+links:[
+  {label:'E-Rate Connect Provider Search',url:'https://erateconnect.com/directory/providers',cls:'sl-teal',search:true,searchUrl:'https://erateconnect.com/directory/providers?q={q}'},
+  {label:'Nerds Xpress Profile',url:'https://erateconnect.com/directory/providers/nerds-xpress-llc-143052558',cls:'sl-green'},
+]},
+
+{cat:'erate',priority:'high',icon:'📡',title:'USAC Open Data — All E-Rate Records',org:'USAC (Socrata Open Data)',
+desc:'Full downloadable E-Rate datasets — Form 471 funded requests, commitments, denials, by year. Use to build a complete picture of a vendor\'s E-Rate history across all client districts. The $67K+ denial pattern for Nerds Xpress came from this data.',
+tags:['erate','usac','open data','denials'],
+links:[
+  {label:'USAC Open Data Portal',url:'https://opendata.usac.org/browse?category=E-rate',cls:'sl-teal'},
+  {label:'E-Rate Funded Requests',url:'https://opendata.usac.org/E-rate/E-Rate-Program-Funded-Requests-471-Data/jp7a-89nd',cls:'sl-teal'},
+]},
+
+// ============================================================
+// FEDERAL CONTRACTS & SPENDING
+// ============================================================
+{cat:'federal',priority:'critical',icon:'🇺🇸',title:'USASpending.gov — Federal Awards',org:'Office of Management & Budget / Treasury',
+desc:'ALL federal spending — contracts, grants, loans, direct payments. Search by vendor name or UEI/DUNS number. Find federal contracts that companies have received from any federal agency. Essential for understanding total government exposure of a vendor.',
+tags:['federal','contracts','spending','grants'],
+links:[
+  {label:'USASpending Award Search',url:'https://www.usaspending.gov/search',cls:'sl-red',search:true,searchUrl:'https://www.usaspending.gov/search/?hash=eyJrZXl3b3JkcyI6WyJ7cX0iXX0='},
+]},
+
+{cat:'federal',priority:'critical',icon:'🇺🇸',title:'SAM.gov — System for Award Management',org:'General Services Administration',
+desc:'Federal vendor registration, active/inactive status, debarments and exclusions, capability statements. MUST check if any vendor claims to do federal work. Also shows UEI numbers, NAICS codes, business certifications (HUBZone, WOSB, 8a, VOSB). TS Systems EIN 26-0145118 needs SAM verification here.',
+tags:['federal','registration','debarment','exclusions','certifications'],
+links:[
+  {label:'SAM.gov Search',url:'https://sam.gov/search/',cls:'sl-red',search:true,searchUrl:'https://sam.gov/search/?keywords={q}&index=el&is_active=true'},
+  {label:'Debarment Check',url:'https://sam.gov/search/?index=ed',cls:'sl-orange'},
+]},
+
+{cat:'federal',priority:'high',icon:'🇺🇸',title:'FPDS-NG — Federal Procurement Data',org:'General Services Administration',
+desc:'Federal contract award database — every contract the federal government has awarded. Search by vendor name, NAICS code, place of performance (Michigan). More detail than USASpending for contract-level data.',
+tags:['federal','contracts','awards'],
+links:[
+  {label:'FPDS-NG Search',url:'https://www.fpds.gov/fpdsng_cms/index.php/en/',cls:'sl-red',search:true,searchUrl:'https://www.fpds.gov/ezsearch/MAIN_PAGE.do?q={q}&s=FPDS.GOV&templateName=1.5.3&indexName=awardfull&x=0&y=0'},
+]},
+
+{cat:'federal',priority:'high',icon:'🇺🇸',title:'Grants.gov — Federal Grants Database',org:'HHS / Federal Grants',
+desc:'All federal grant opportunities and awards. Use to find grants that have been awarded to Michigan nonprofits, schools, and community organizations. Useful for identifying grant-funded relationships between organizations.',
+tags:['federal','grants','nonprofits'],
+links:[
+  {label:'Grants.gov Award Search',url:'https://www.grants.gov/web/grants/search-grants.html',cls:'sl-red',search:true,searchUrl:'https://www.grants.gov/web/grants/search-grants.html?keywords={q}'},
+]},
+
+{cat:'federal',priority:'medium',icon:'🇺🇸',title:'SEC EDGAR — Corporate Filings',org:'Securities & Exchange Commission',
+desc:'SEC filings for publicly traded companies. Not relevant for private Detroit companies typically, but use if a subject\'s parent company is public or if investigating a larger firm\'s Detroit operations.',
+tags:['federal','sec','public companies','filings'],
+links:[
+  {label:'SEC EDGAR Full-Text Search',url:'https://efts.sec.gov/LATEST/search-index?q=%22{q}%22&dateRange=custom',cls:'sl-red',search:true,searchUrl:'https://efts.sec.gov/LATEST/search-index?q=%22{q}%22'},
+]},
+
+// ============================================================
+// NEWS & MEDIA
+// ============================================================
+{cat:'news',priority:'high',icon:'📰',title:'Crain\'s Detroit Business',org:'Crain Communications',
+desc:'Detroit\'s primary business news publication. Covers major contracts, company news, executive profiles, real estate deals, and investigative pieces on Detroit\'s business community. Often breaks stories on government contracts and business scandals before other outlets.',
+tags:['news','detroit','business','media'],
+links:[
+  {label:'Crain\'s Detroit Search',url:'https://www.crainsdetroit.com/search',cls:'sl-gray',search:true,searchUrl:'https://www.crainsdetroit.com/search?q={q}&hl=true'},
+]},
+
+{cat:'news',priority:'high',icon:'📰',title:'Detroit Free Press & Detroit News',org:'Gannett / MediaNews Group',
+desc:'Detroit\'s major daily newspapers. The Free Press does investigative reporting on DPSCD, City contracts, and government fraud. Full archives require subscription but headlines are free. Essential for news of lawsuits, fraud, and contract controversies.',
+tags:['news','detroit','media','investigative'],
+links:[
+  {label:'Detroit Free Press Search',url:'https://www.freep.com/search/',cls:'sl-gray',search:true,searchUrl:'https://www.freep.com/search/?q={q}'},
+  {label:'Detroit News Search',url:'https://www.detroitnews.com/search/',cls:'sl-gray',search:true,searchUrl:'https://www.detroitnews.com/search/?q={q}'},
+]},
+
+{cat:'news',priority:'medium',icon:'📰',title:'Bridge Michigan — Investigative Journalism',org:'Bridge Michigan (Nonprofit)',
+desc:'Michigan-focused nonprofit investigative journalism. Frequently covers DPSCD, Detroit city government, state contracts, and education funding issues with deep sourcing. Free access.',
+tags:['news','michigan','investigative','education'],
+links:[
+  {label:'Bridge Michigan Search',url:'https://www.bridgemi.com/',cls:'sl-gray',search:true,searchUrl:'https://www.bridgemi.com/search?keys={q}'},
+]},
+
+{cat:'news',priority:'medium',icon:'📰',title:'Michigan Chronicle',org:'Michigan Chronicle',
+desc:'Detroit\'s African American newspaper of record. Covers business, community, and civic events in Black Detroit. Good for finding community-level business connections and profiles not covered by mainstream press.',
+tags:['news','detroit','community','media'],
+links:[
+  {label:'Michigan Chronicle Search',url:'https://michronicleonline.com/',cls:'sl-gray',search:true,searchUrl:'https://michronicleonline.com/?s={q}'},
+]},
+
+{cat:'news',priority:'medium',icon:'📰',title:'Google News Archive Search',org:'Google',
+desc:'Search all indexed news across all publications by name. Best for finding mentions in smaller publications, press releases, event coverage, and award announcements. Very wide net.',
+tags:['news','search','media','archives'],
+links:[
+  {label:'Google News Search',url:'https://news.google.com/search',cls:'sl-gray',search:true,searchUrl:'https://news.google.com/search?q={q}+Michigan&hl=en-US&gl=US&ceid=US:en'},
+]},
+
+{cat:'news',priority:'low',icon:'📰',title:'Newspapers.com / Ancestry',org:'Ancestry.com',
+desc:'Historical newspaper archives — good for finding older articles, obituaries (family connections), and historical business coverage. Subscription required but useful for pre-internet research.',
+tags:['news','archives','historical'],
+links:[
+  {label:'Newspapers.com',url:'https://www.newspapers.com/search/#query={q}&dr_year=1990-2010',cls:'sl-gray',search:true,searchUrl:'https://www.newspapers.com/search/#query={q}'},
+]},
+
+];
+
+// =====================
+// RENDER ENGINE
+// =====================
+let currentFilter = 'all';
+let currentQ = '';
+
+function updateLinks(){
+  currentQ = document.getElementById('searchTarget').value.trim();
+  renderCards();
+}
+
+function filterCards(cat, btn){
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function renderCards(){
+  const q = currentQ;
+  const enc = encodeURIComponent(q);
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML='';
+
+  const priorityOrder = {critical:0,high:1,medium:2,low:3};
+  let filtered = DB.filter(d=>currentFilter==='all'||d.cat===currentFilter);
+  filtered.sort((a,b)=>priorityOrder[a.priority]-priorityOrder[b.priority]);
+
+  document.getElementById('visible-count').textContent = filtered.length;
+
+  // Update category counts
+  ['contracts','entities','courts','property','people','erate','federal','news'].forEach(cat=>{
+    document.getElementById('count-'+cat).textContent = DB.filter(d=>d.cat===cat).length;
+  });
+  document.getElementById('count-all').textContent = DB.length;
+
+  if(filtered.length===0){
+    grid.innerHTML='<div class="no-results">No databases found for this filter.</div>';
+    return;
+  }
+
+  filtered.forEach(d=>{
+    const priorityColors = {critical:'#cc2200',high:'#cc6600',medium:'#1e3a7a',low:'#aaa'};
+    const tagHtml = d.tags.map(t=>`<span class="tag t-${d.cat}">${t}</span>`).join('');
+    
+    const linksHtml = d.links.map(l=>{
+      let href = l.url;
+      if(q && l.searchUrl) href = l.searchUrl.replace(/{q}/g, enc);
+      return `<a class="sl ${l.cls}" href="${href}" target="_blank">${l.label}${q&&l.searchUrl?' →':''}</a>`;
+    }).join('');
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="priority-dot" style="background:${priorityColors[d.priority]}" title="Priority: ${d.priority}"></div>
+        <div class="card-icon">${d.icon}</div>
+        <div>
+          <div class="card-title">${d.title}</div>
+          <div class="card-org">${d.org}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-desc">${d.desc}</div>
+        <div class="card-tags">${tagHtml}</div>
+        <div class="search-links">${linksHtml}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// Init
+renderCards();
+</script>
+</body>
+</html>
