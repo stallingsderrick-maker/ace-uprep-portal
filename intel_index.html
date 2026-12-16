@@ -6,73 +6,74 @@
 <title>Crystal Intelligence — Master Deliverables Index</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0a0e1a; font-family:'Segoe UI',Arial,sans-serif; color:#dde4f0; min-height:100vh; }
+  body { background:#f4f6fa; font-family:'Segoe UI',Arial,sans-serif; color:#1a2340; min-height:100vh; }
 
   .header {
-    background:linear-gradient(135deg,#1a1f3a 0%,#0d1226 100%);
-    padding:22px 36px; border-bottom:2px solid #2a3a6a;
+    background:linear-gradient(135deg,#1e3a7a 0%,#122458 100%);
+    padding:20px 36px; border-bottom:3px solid #2a5ccf;
     display:flex; align-items:center; justify-content:space-between;
   }
-  .header h1 { font-size:22px; font-weight:800; color:#fff; letter-spacing:1px; }
-  .header h1 span { color:#f0a500; }
-  .header .sub { font-size:11px; color:#8899bb; margin-top:4px; }
+  .header h1 { font-size:20px; font-weight:800; color:#fff; letter-spacing:1px; }
+  .header h1 span { color:#ffd040; }
+  .header .sub { font-size:11px; color:#9bb4e8; margin-top:3px; }
   .badge { background:#cc2200; color:#fff; padding:5px 12px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:1px; }
 
-  .section { padding:28px 36px 0; }
+  .total-bar {
+    background:#fff; border-bottom:1px solid #dde3f0;
+    display:flex; padding:12px 36px; gap:32px; flex-wrap:wrap;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  }
+  .total-item .val { font-size:20px; font-weight:800; color:#1e3a7a; }
+  .total-item .lbl { font-size:9px; color:#778; text-transform:uppercase; letter-spacing:0.5px; }
+
+  .search-bar { padding:16px 36px; background:#fff; border-bottom:1px solid #dde3f0; }
+  .search-bar input {
+    width:100%; max-width:480px; background:#f0f4ff; border:1px solid #c0ccee;
+    color:#1a2340; padding:9px 14px; border-radius:6px; font-size:13px;
+  }
+  .search-bar input:focus { outline:none; border-color:#2a5ccf; background:#fff; }
+
+  .section { padding:22px 36px 0; }
   .section-title {
     font-size:11px; text-transform:uppercase; letter-spacing:2px;
-    color:#f0a500; font-weight:700; margin-bottom:14px;
-    border-bottom:1px solid #1e2a44; padding-bottom:6px;
+    color:#1e3a7a; font-weight:800; margin-bottom:14px;
+    border-bottom:2px solid #c8d4f0; padding-bottom:7px;
   }
-
-  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; margin-bottom:28px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px; margin-bottom:24px; }
 
   .card {
-    background:#111826; border:1px solid #1e2a44; border-radius:8px;
-    padding:16px 18px; transition:border-color 0.2s, transform 0.1s;
-    display:flex; flex-direction:column; gap:6px;
+    background:#fff; border:1px solid #dde3f0; border-radius:8px;
+    padding:16px 18px; transition:border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+    display:flex; flex-direction:column; gap:7px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.05);
   }
-  .card:hover { border-color:#2a4a8a; transform:translateY(-2px); }
+  .card:hover { border-color:#2a5ccf; box-shadow:0 4px 12px rgba(30,58,122,0.12); transform:translateY(-2px); }
 
   .card-top { display:flex; align-items:flex-start; gap:10px; }
   .card-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
-  .card-title { font-size:13px; font-weight:700; color:#e0e8ff; line-height:1.3; }
-  .card-meta { font-size:10px; color:#8899bb; margin-top:1px; }
-  .card-desc { font-size:11px; color:#9aaac8; line-height:1.5; }
+  .card-title { font-size:13px; font-weight:700; color:#1a2340; line-height:1.3; }
+  .card-meta { font-size:10px; color:#778899; margin-top:2px; }
+  .card-desc { font-size:11px; color:#445566; line-height:1.6; }
 
   .card-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   .link-btn {
-    display:inline-block; padding:5px 12px; border-radius:4px;
-    font-size:11px; font-weight:600; text-decoration:none;
-    transition:opacity 0.15s;
+    display:inline-block; padding:5px 13px; border-radius:4px;
+    font-size:11px; font-weight:700; text-decoration:none; transition:opacity 0.15s;
   }
-  .link-btn:hover { opacity:0.85; }
-  .btn-blue   { background:#1a4a99; color:#fff; }
+  .link-btn:hover { opacity:0.82; }
+  .btn-blue   { background:#1e3a7a; color:#fff; }
   .btn-green  { background:#1a6633; color:#fff; }
-  .btn-gold   { background:#7a5500; color:#fff; }
+  .btn-gold   { background:#8a5500; color:#fff; }
+  .btn-red    { background:#aa1a00; color:#fff; }
   .btn-purple { background:#5a2277; color:#fff; }
+  .btn-teal   { background:#0a6060; color:#fff; }
 
   .tag { display:inline-block; padding:2px 7px; border-radius:3px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
-  .tag-live    { background:#1a4428; color:#22cc66; }
-  .tag-drive   { background:#1a2f5a; color:#4a9eff; }
-  .tag-new     { background:#7a2200; color:#ff7755; }
+  .tag-live  { background:#d4edda; color:#1a6633; }
+  .tag-drive { background:#d0dcf5; color:#1e3a7a; }
+  .tag-new   { background:#fde8e0; color:#aa2200; }
 
-  .footer { text-align:center; padding:24px; color:#445566; font-size:10px; border-top:1px solid #1e2a44; margin-top:24px; }
-
-  .search-bar { padding:16px 36px; }
-  .search-bar input {
-    width:100%; max-width:500px; background:#111826; border:1px solid #2a3a6a;
-    color:#dde4f0; padding:9px 14px; border-radius:6px; font-size:13px;
-  }
-  .search-bar input::placeholder { color:#556677; }
-
-  .total-bar {
-    background:#111826; border:1px solid #1e2a44; border-radius:6px;
-    padding:12px 20px; margin:14px 36px 0;
-    display:flex; gap:28px; flex-wrap:wrap;
-  }
-  .total-item .val { font-size:18px; font-weight:700; color:#f0a500; }
-  .total-item .lbl { font-size:9px; color:#8899bb; text-transform:uppercase; }
+  .footer { text-align:center; padding:22px; color:#8899aa; font-size:10px; border-top:1px solid #dde3f0; margin-top:22px; background:#fff; }
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@
 <div class="header">
   <div>
     <h1>💎 CRYSTAL INTELLIGENCE — <span>MASTER INDEX</span></h1>
-    <div class="sub">All deliverables · Zero-touch links · Updated December 16, 2026</div>
+    <div class="sub">All deliverables · Zero-touch links · Updated December 16, 2026 · Bookmark this page</div>
   </div>
   <div class="badge">CONFIDENTIAL</div>
 </div>
@@ -94,238 +95,183 @@
 </div>
 
 <div class="search-bar">
-  <input type="text" id="searchBox" placeholder="Search deliverables..." oninput="filterCards()">
+  <input type="text" id="searchBox" placeholder="🔍  Search deliverables by keyword..." oninput="filterCards()">
 </div>
 
 <div id="allSections">
 
-<!-- NERDS XPRESS INTEL -->
 <div class="section">
   <div class="section-title">🔍 Nerds Xpress / Dustin Barlow Intelligence</div>
   <div class="cards">
 
-    <div class="card" data-tags="nerds xpress barlow mind map network entity">
-      <div class="card-top">
-        <div class="card-icon">🕸️</div>
-        <div>
-          <div class="card-title">Entity Mind Map — Interactive Network Graph</div>
-          <div class="card-meta">Barlow_NerdsXpress_MindMap(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Click-to-explore network graph. All 10 entities, 4 key people, $4M+ contracts, litigation node. Color-coded by type. Click any node for detail + source link.</div>
+    <div class="card" data-tags="nerds xpress barlow mind map network entity interactive">
+      <div class="card-top"><div class="card-icon">🕸️</div><div>
+        <div class="card-title">Entity Mind Map — Interactive Network Graph</div>
+        <div class="card-meta">Barlow_NerdsXpress_MindMap(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
+      </div></div>
+      <div class="card-desc">Click-to-explore network graph. 10 entities, 4 key people, $4M+ contracts, litigation. Click any node for detail panel with direct source links. Light + dark theme toggle.</div>
       <div class="card-links">
         <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_mindmap.html" target="_blank">🌐 Open Mind Map</a>
-        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/17Jswiu0b6lA8RKaSpHSWZe0UC01cUvBo/view" target="_blank">📁 Drive (source)</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/17Jswiu0b6lA8RKaSpHSWZe0UC01cUvBo/view" target="_blank">📁 Drive Copy</a>
       </div>
     </div>
 
-    <div class="card" data-tags="nerds xpress barlow search tracker criteria research">
-      <div class="card-top">
-        <div class="card-icon">📋</div>
-        <div>
-          <div class="card-title">Master Search Criteria Tracker</div>
-          <div class="card-meta">Barlow_NerdsXpress_SearchTracker(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Every database searched, every entity searched, every result. Filter by status (Done / Partial / Pending / Blocked) and category. Add new criteria as research expands.</div>
+    <div class="card" data-tags="nerds xpress barlow search tracker criteria research database">
+      <div class="card-top"><div class="card-icon">📋</div><div>
+        <div class="card-title">Master Search Criteria Tracker</div>
+        <div class="card-meta">Barlow_NerdsXpress_SearchTracker(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
+      </div></div>
+      <div class="card-desc">Every database searched, every entity, every result. Filter by status and category. Add new criteria as research expands. 48+ search entries tracked.</div>
       <div class="card-links">
         <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_search_tracker.html" target="_blank">🌐 Open Tracker</a>
-        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1jCn0jAl160g86_IBbNXwniQicitc8U_j/view" target="_blank">📁 Drive (source)</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1jCn0jAl160g86_IBbNXwniQicitc8U_j/view" target="_blank">📁 Drive Copy</a>
       </div>
     </div>
 
-    <div class="card" data-tags="nerds xpress barlow profile word doc business">
-      <div class="card-top">
-        <div class="card-icon">📄</div>
-        <div>
-          <div class="card-title">Business Profile — Master Word Document</div>
-          <div class="card-meta">Business_Profile_NerdsXpress_DustinBarlow(2026-12-16).docx &nbsp;<span class="tag tag-drive">DRIVE</span> <span class="tag tag-new">NEW</span></div>
-        </div>
+    <div class="card" data-tags="universal search template any person investigative profile generator">
+      <div class="card-top"><div class="card-icon">🔎</div><div>
+        <div class="card-title">Universal Investigative Search Generator</div>
+        <div class="card-meta">IntelSearch_Universal_Template(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
+      </div></div>
+      <div class="card-desc">Enter ANY person or company name → instantly generates a complete investigation checklist across 50+ databases. Print, export, or share. Use for any subject.</div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/intel_search_generator.html" target="_blank">🌐 Open Generator</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1jCn0jAl160g86_IBbNXwniQicitc8U_j/view" target="_blank">📁 Drive Copy</a>
       </div>
-      <div class="card-desc">Complete profile: all 10 entities, all contracts (City of Detroit $2.4M, DPSCD $145K+, E-Rate $1.6M), 4 people, E-Rate denial root-cause analysis, 8 red flags, litigation context, source log.</div>
+    </div>
+
+    <div class="card" data-tags="nerds xpress barlow profile word doc business master">
+      <div class="card-top"><div class="card-icon">📄</div><div>
+        <div class="card-title">Business Profile — Master Word Document</div>
+        <div class="card-meta">Business_Profile_NerdsXpress_DustinBarlow(2026-12-16).docx &nbsp;<span class="tag tag-drive">DRIVE</span> <span class="tag tag-new">NEW</span></div>
+      </div></div>
+      <div class="card-desc">Complete profile: 10 entities, $4M+ contracts (City of Detroit, DPSCD, E-Rate), 4 people, E-Rate denial root-cause analysis, 8 red flags, litigation, source log.</div>
       <div class="card-links">
         <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1fk-sIHc9OWD3QEa2o5DaVFTeW4Oz7cdN/view" target="_blank">📄 Open in Drive</a>
       </div>
     </div>
 
-    <div class="card" data-tags="nerds xpress barlow corsa expanded profile word">
-      <div class="card-top">
-        <div class="card-icon">📄</div>
-        <div>
-          <div class="card-title">Business Profile — Expanded v1 (Dec 15)</div>
-          <div class="card-meta">Business_Profile_DustinBarlow_CorsaExecutive_EXPANDED(2026-12-16).docx &nbsp;<span class="tag tag-drive">DRIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Earlier expanded profile. Superseded by Master Word Doc above but preserved as reference. Contains original entity map and litigation framing.</div>
-      <div class="card-links">
-        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1iedmJBAOIF3SIzZJI4EFEDjvXPlpvPbu/view" target="_blank">📄 Open in Drive</a>
-      </div>
-    </div>
-
   </div>
 </div>
 
-<!-- ACE PORTAL -->
 <div class="section">
-  <div class="section-title">🏫 ACE Program — UPrep Student Portal</div>
+  <div class="section-title">🏫 ACE Program — UPrep</div>
   <div class="cards">
-
     <div class="card" data-tags="ace portal uprep student live">
-      <div class="card-top">
-        <div class="card-icon">🌐</div>
-        <div>
-          <div class="card-title">ACE Student Portal — Live</div>
-          <div class="card-meta">ace-uprep-portal/index.html &nbsp;<span class="tag tag-live">LIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Live student-facing portal. Stats: $49K Avg Detroit IT Salary, 90% Target Pass Rate, Hands-On Lab Projects. Apply button, program overview.</div>
+      <div class="card-top"><div class="card-icon">🌐</div><div>
+        <div class="card-title">ACE Student Portal</div>
+        <div class="card-meta">Live GitHub Pages &nbsp;<span class="tag tag-live">LIVE</span></div>
+      </div></div>
       <div class="card-links">
         <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/" target="_blank">🌐 Open Portal</a>
-      </div>
-    </div>
-
-    <div class="card" data-tags="ace flyer web print uprep">
-      <div class="card-top">
-        <div class="card-icon">📢</div>
-        <div>
-          <div class="card-title">ACE Flyers — Web + Print Versions</div>
-          <div class="card-meta">flyer.html / flyer-print.html &nbsp;<span class="tag tag-live">LIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Web flyer (share link) and print flyer (letter-size, print-ready). Both deployed to GitHub Pages.</div>
-      <div class="card-links">
-        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer.html" target="_blank">🌐 Web Flyer</a>
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer.html" target="_blank">📢 Web Flyer</a>
         <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer-print.html" target="_blank">🖨️ Print Flyer</a>
       </div>
     </div>
-
-    <div class="card" data-tags="ace proposal clean v5 word doc">
-      <div class="card-top">
-        <div class="card-icon">📄</div>
-        <div>
-          <div class="card-title">ACE Clean Proposal — v5 (Canonical)</div>
-          <div class="card-meta">ACE_Clean_v5(2026-10-07).docx &nbsp;<span class="tag tag-drive">DRIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Working copy for continued editing with Cliff. This is the canonical version for DJ Cherif presentation once college partner is confirmed.</div>
+    <div class="card" data-tags="ace proposal clean v5 word canonical">
+      <div class="card-top"><div class="card-icon">📄</div><div>
+        <div class="card-title">ACE Clean Proposal v5 (Canonical)</div>
+        <div class="card-meta">Working copy for Cliff / DJ Cherif pitch &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+      </div></div>
       <div class="card-links">
         <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Working Directory</a>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- TS SYSTEMS -->
 <div class="section">
   <div class="section-title">📡 TS Systems — Cisco E-Rate Bid</div>
   <div class="cards">
-
-    <div class="card" data-tags="ts systems cisco erate pdf upload combined">
-      <div class="card-top">
-        <div class="card-icon">📑</div>
-        <div>
-          <div class="card-title">Combined Cisco Upload PDF</div>
-          <div class="card-meta">TSSystems_CombinedUpload_BusinessPlan_and_Quote(2026-12-15).pdf &nbsp;<span class="tag tag-drive">DRIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">Business Plan (Section 4C) + ScanSource Quote #01050121 merged. Upload to Cisco CCM-606818 by 11:29 AM EST Dec 16, 2026.</div>
+    <div class="card" data-tags="ts systems cisco erate pdf upload combined deadline">
+      <div class="card-top"><div class="card-icon">📑</div><div>
+        <div class="card-title">Combined Cisco Upload PDF</div>
+        <div class="card-meta">TSSystems_CombinedUpload_BusinessPlan_and_Quote(2026-12-15).pdf &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+      </div></div>
+      <div class="card-desc">Business Plan + ScanSource Quote #01050121. Upload to Cisco CCM-606818 by 11:29 AM EST Dec 16.</div>
       <div class="card-links">
         <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1nNtm8EmUgFheYLMzr5VwAdyuxu6dwWex" target="_blank">📁 TS Systems Folder</a>
         <a class="link-btn btn-gold" href="https://customerservice.cloudapps.cisco.com/?woid=Q0lTQ08tQ1BFLUNTLVdPUkstR04rQ0NNLTYwNjgxOA==" target="_blank">🔗 Cisco Case Portal</a>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- CONTACT PROFILES -->
 <div class="section">
-  <div class="section-title">👤 Contact Profiles — All People</div>
+  <div class="section-title">👤 Contact &amp; Business Profiles</div>
   <div class="cards">
-
-    <div class="card" data-tags="contact profiles folder drive all people">
-      <div class="card-top">
-        <div class="card-icon">📁</div>
-        <div>
-          <div class="card-title">All Contact & Business Profiles</div>
-          <div class="card-meta">Contact Profiles - Crystal [2026-11-09] &nbsp;<span class="tag tag-drive">DRIVE</span></div>
-        </div>
-      </div>
-      <div class="card-desc">All profile docs: Asia Boyd, Judge Evans, Kimberly Mitchell-Love, Eddie Washington, Alexandria Barnes, Sara Easter, Joshua Ashford, Dustin Barlow, Kevin Brender, and more.</div>
+    <div class="card" data-tags="contact profiles folder drive all people asia boyd sara easter joshua ashford">
+      <div class="card-top"><div class="card-icon">📁</div><div>
+        <div class="card-title">All Contact &amp; Business Profiles Folder</div>
+        <div class="card-meta">Contact Profiles - Crystal [2026-11-09] &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+      </div></div>
+      <div class="card-desc">Asia Boyd, Judge Evans, Kimberly Mitchell-Love, Eddie Washington, Alexandria Barnes, Sara Easter, Joshua Ashford, Dustin Barlow, Kevin Brender + all business profiles.</div>
       <div class="card-links">
         <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1gXj5VFzDmYfoKxGjh0gM4n_kq2hmJmWh" target="_blank">📁 Open Profiles Folder</a>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- QUICK LINKS -->
 <div class="section">
-  <div class="section-title">⚡ Quick Reference Links</div>
+  <div class="section-title">⚡ Quick Reference — Live Source Links</div>
   <div class="cards">
-
-    <div class="card" data-tags="drive working directory main folder">
-      <div class="card-top"><div class="card-icon">📂</div>
-        <div><div class="card-title">__WORKING DIRECTORY (Main Drive Folder)</div><div class="card-meta">Derrick's Google Drive root</div></div>
-      </div>
+    <div class="card" data-tags="dpscd procurement nerds express live contract">
+      <div class="card-top"><div class="card-icon">🔎</div><div>
+        <div class="card-title">DPSCD Procurement Contracts (Live)</div>
+        <div class="card-meta">Search "Nerds" to see all 3 confirmed contracts</div>
+      </div></div>
       <div class="card-links">
-        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Open</a>
+        <a class="link-btn btn-teal" href="https://www.detroitk12.org/about-dpscd/transparency-reports/procurement-contracts" target="_blank">🌐 DPSCD Procurement Page</a>
+        <a class="link-btn btn-teal" href="https://go.boarddocs.com/mi/detroit/Board.nsf/files/DEPJTA4EB25B/$file/25-0097%20Nerds%20Express%20Complete%20Contract-%20PE.pdf" target="_blank">📄 RFP 25-0097 Contract PDF</a>
       </div>
     </div>
-
-    <div class="card" data-tags="derrick office agent folder drive">
-      <div class="card-top"><div class="card-icon">📂</div>
-        <div><div class="card-title">__AGENT FOLDER (Crystal Convention Files)</div><div class="card-meta">Derrick's Drive — agent infrastructure</div></div>
-      </div>
+    <div class="card" data-tags="nerds xpress erate spin 143052558 usac committed">
+      <div class="card-top"><div class="card-icon">🔎</div><div>
+        <div class="card-title">Nerds Xpress E-Rate Profile (SPIN 143052558)</div>
+        <div class="card-meta">$1.6M committed · 43 FRNs · 22 MI districts</div>
+      </div></div>
       <div class="card-links">
-        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1o-9W7YiBcebJOCktbCfcaGPW7-1N4d_i" target="_blank">📁 Open</a>
+        <a class="link-btn btn-teal" href="https://erateconnect.com/directory/providers/nerds-xpress-llc-143052558" target="_blank">🌐 E-Rate Connect Profile</a>
       </div>
     </div>
-
-    <div class="card" data-tags="dpscd procurement contracts nerds express">
-      <div class="card-top"><div class="card-icon">🔎</div>
-        <div><div class="card-title">DPSCD Procurement Contracts (Live Page)</div><div class="card-meta">detroitk12.org — search "Nerds"</div></div>
-      </div>
+    <div class="card" data-tags="nerds xpress llc opencorporates michigan entity record">
+      <div class="card-top"><div class="card-icon">🔎</div><div>
+        <div class="card-title">Michigan Entity Records — Direct Links</div>
+        <div class="card-meta">OpenCorporates — exact company records</div>
+      </div></div>
       <div class="card-links">
-        <a class="link-btn btn-green" href="https://www.detroitk12.org/about-dpscd/transparency-reports/procurement-contracts" target="_blank">🌐 Open</a>
+        <a class="link-btn btn-teal" href="https://opencorporates.com/companies/us_mi/801610661" target="_blank">Nerds Xpress LLC</a>
+        <a class="link-btn btn-red" href="https://opencorporates.com/companies/us_mi/802238443" target="_blank">⚠ Corsa Holdings</a>
+        <a class="link-btn btn-red" href="https://opencorporates.com/companies/us_mi/802238544" target="_blank">⚠ D&C Exports</a>
+        <a class="link-btn btn-teal" href="https://opencorporates.com/companies/us_mi/802798386" target="_blank">NX Group</a>
       </div>
     </div>
-
-    <div class="card" data-tags="nerds xpress erate spin usac erateconnect">
-      <div class="card-top"><div class="card-icon">🔎</div>
-        <div><div class="card-title">Nerds Xpress E-Rate Profile (SPIN 143052558)</div><div class="card-meta">erateconnect.com — $1.6M committed</div></div>
-      </div>
+    <div class="card" data-tags="drive working directory main folder derrick agent">
+      <div class="card-top"><div class="card-icon">📂</div><div>
+        <div class="card-title">Google Drive — Main Folders</div>
+        <div class="card-meta">Working Directory · Agent Folder · Derrick Office</div>
+      </div></div>
       <div class="card-links">
-        <a class="link-btn btn-green" href="https://erateconnect.com/directory/providers/nerds-xpress-llc-143052558" target="_blank">🌐 Open</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Working Directory</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1o-9W7YiBcebJOCktbCfcaGPW7-1N4d_i" target="_blank">📁 Agent Folder</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1ATB__OGQnN_FGxbR7ohNoCuLFVTQYKcB" target="_blank">📁 Derrick Office</a>
       </div>
     </div>
-
-    <div class="card" data-tags="cisco case ccm portal upload">
-      <div class="card-top"><div class="card-icon">🔗</div>
-        <div><div class="card-title">Cisco Case CCM-606818 Portal</div><div class="card-meta">DEADLINE: Dec 16, 11:29 AM EST</div></div>
-      </div>
-      <div class="card-links">
-        <a class="link-btn btn-gold" href="https://customerservice.cloudapps.cisco.com/?woid=Q0lTQ08tQ1BFLUNTLVdPUkstR04rQ0NNLTYwNjgxOA==" target="_blank">🔗 Open Cisco Case</a>
-      </div>
-    </div>
-
   </div>
 </div>
 
-</div><!-- end allSections -->
+</div>
 
 <div class="footer">
-  Crystal Intelligence Division &nbsp;|&nbsp; sterlingbrooksew@gmail.com &nbsp;|&nbsp; All links open in new tab &nbsp;|&nbsp; Confidential — Do Not Distribute
+  💎 Crystal Intelligence Division &nbsp;|&nbsp; sterlingbrooksew@gmail.com &nbsp;|&nbsp; All links open in new tab &nbsp;|&nbsp; Confidential — Do Not Distribute &nbsp;|&nbsp; Dec 16, 2026
 </div>
 
 <script>
 function filterCards() {
   const q = document.getElementById('searchBox').value.toLowerCase();
   document.querySelectorAll('.card').forEach(c => {
-    const text = (c.dataset.tags + ' ' + c.textContent).toLowerCase();
-    c.style.display = text.includes(q) ? '' : 'none';
+    c.style.display = (c.dataset.tags + ' ' + c.textContent).toLowerCase().includes(q) ? '' : 'none';
   });
 }
 </script>

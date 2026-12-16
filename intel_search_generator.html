@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Crystal — Universal Investigative Search Generator</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#f4f6fa; font-family:'Segoe UI',Arial,sans-serif; color:#1a2340; }
+
+  .header { background:linear-gradient(135deg,#1e3a7a,#122458); padding:18px 32px; border-bottom:3px solid #2a5ccf; display:flex; align-items:center; justify-content:space-between; }
+  .header h1 { font-size:18px; font-weight:800; color:#fff; }
+  .header h1 span { color:#ffd040; }
+  .header .sub { font-size:11px; color:#9bb4e8; margin-top:3px; }
+
+  .input-panel { background:#fff; border-bottom:1px solid #dde3f0; padding:20px 32px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+  .input-panel h2 { font-size:14px; color:#1e3a7a; font-weight:700; margin-bottom:14px; }
+  .input-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  .field label { font-size:11px; font-weight:700; color:#445566; text-transform:uppercase; letter-spacing:0.5px; }
+  .field input, .field select {
+    background:#f0f4ff; border:1px solid #c0ccee; color:#1a2340;
+    padding:9px 13px; border-radius:6px; font-size:13px; min-width:220px;
+  }
+  .field input:focus, .field select:focus { outline:none; border-color:#2a5ccf; background:#fff; }
+  .gen-btn {
+    background:#1e3a7a; color:#fff; border:none; padding:10px 24px;
+    border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; transition:background 0.2s;
+  }
+  .gen-btn:hover { background:#2a5ccf; }
+  .clear-btn { background:#eee; color:#445; border:none; padding:10px 16px; border-radius:6px; font-size:12px; cursor:pointer; }
+
+  .output { padding:20px 32px; display:none; }
+  .output-header { background:#1e3a7a; color:#fff; padding:16px 20px; border-radius:8px 8px 0 0; display:flex; justify-content:space-between; align-items:center; }
+  .output-header h2 { font-size:15px; font-weight:700; }
+  .output-header .actions { display:flex; gap:8px; }
+  .act-btn { padding:5px 13px; border-radius:4px; border:none; cursor:pointer; font-size:11px; font-weight:700; }
+  .act-print { background:#ffd040; color:#1a1a00; }
+  .act-clear { background:#cc2200; color:#fff; }
+
+  .progress-bar { background:#e0e8ff; height:6px; }
+  .progress-fill { background:#2a5ccf; height:6px; transition:width 0.3s; }
+
+  .stats-row { background:#fff; padding:10px 20px; border:1px solid #dde3f0; border-top:none; display:flex; gap:24px; }
+  .stat .val { font-size:16px; font-weight:800; color:#1e3a7a; }
+  .stat .lbl { font-size:9px; color:#778; text-transform:uppercase; }
+
+  table { width:100%; border-collapse:collapse; border:1px solid #dde3f0; border-top:none; }
+  thead th { background:#f0f4ff; color:#1e3a7a; font-size:10px; text-transform:uppercase; padding:9px 14px; text-align:left; letter-spacing:0.5px; border-bottom:2px solid #c0ccee; }
+  tbody tr { border-bottom:1px solid #eef1f8; }
+  tbody tr:hover { background:#f8faff; }
+  tbody td { padding:9px 14px; font-size:12px; vertical-align:top; }
+  tbody tr:nth-child(even) { background:#fafbff; }
+
+  .status-sel { font-size:11px; padding:3px 8px; border:1px solid #c0ccee; border-radius:3px; background:#fff; cursor:pointer; }
+  .cat-badge { display:inline-block; padding:2px 7px; border-radius:3px; font-size:9px; font-weight:700; text-transform:uppercase; }
+  .c-entity   { background:#dbeafe; color:#1e40af; }
+  .c-person   { background:#ede9fe; color:#5b21b6; }
+  .c-court    { background:#fee2e2; color:#991b1b; }
+  .c-contract { background:#d1fae5; color:#065f46; }
+  .c-financial{ background:#fef3c7; color:#92400e; }
+  .c-erate    { background:#cffafe; color:#155e75; }
+  .c-property { background:#fce7f3; color:#9d174d; }
+  .c-news     { background:#f3f4f6; color:#374151; }
+  .c-social   { background:#e0f2fe; color:#075985; }
+  .c-federal  { background:#fef9c3; color:#713f12; }
+
+  .priority-badge { display:inline-block; padding:2px 6px; border-radius:3px; font-size:9px; font-weight:800; }
+  .p-crit  { background:#cc2200; color:#fff; }
+  .p-high  { background:#cc6600; color:#fff; }
+  .p-med   { background:#1e3a7a; color:#fff; }
+  .p-low   { background:#aaa; color:#fff; }
+
+  .link-cell a { display:block; color:#1e3a7a; font-size:11px; text-decoration:none; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px; }
+  .link-cell a:hover { text-decoration:underline; color:#2a5ccf; }
+  .link-cell a.extra { color:#445566; font-size:10px; }
+
+  .suggest-box { background:#fffbea; border:1px solid #f0d060; border-radius:6px; padding:12px 16px; margin-top:14px; font-size:12px; color:#554400; }
+  .suggest-box strong { color:#1e3a7a; }
+  .suggest-box ul { margin-left:16px; margin-top:6px; }
+  .suggest-box li { margin:3px 0; }
+
+  @media print {
+    .input-panel, .gen-btn, .clear-btn, .act-btn, .status-sel, .header { display:none !important; }
+    .output { display:block !important; }
+    body { background:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>💎 CRYSTAL — <span>UNIVERSAL INVESTIGATIVE SEARCH GENERATOR</span></h1>
+    <div class="sub">Enter any person or company → generates complete investigation checklist with direct database links</div>
+  </div>
+</div>
+
+<div class="input-panel">
+  <h2>🔍 New Subject Investigation</h2>
+  <div class="input-row">
+    <div class="field">
+      <label>Subject Full Name *</label>
+      <input type="text" id="subjectName" placeholder="e.g. Dustin Barlow" />
+    </div>
+    <div class="field">
+      <label>Company / Business Name</label>
+      <input type="text" id="companyName" placeholder="e.g. Nerds Xpress LLC" />
+    </div>
+    <div class="field">
+      <label>State (2-letter)</label>
+      <input type="text" id="stateCode" placeholder="MI" maxlength="2" style="min-width:80px;width:80px;" />
+    </div>
+    <div class="field">
+      <label>City</label>
+      <input type="text" id="cityName" placeholder="Detroit" style="min-width:140px;" />
+    </div>
+    <div class="field">
+      <label>Investigation Type</label>
+      <select id="invType">
+        <option value="full">Full (All Categories)</option>
+        <option value="business">Business / Corporate</option>
+        <option value="person">Individual Person</option>
+        <option value="contracts">Government Contracts</option>
+        <option value="legal">Legal / Court Records</option>
+      </select>
+    </div>
+    <button class="gen-btn" onclick="generateChecklist()">⚡ Generate Checklist</button>
+    <button class="clear-btn" onclick="clearAll()">✕ Clear</button>
+  </div>
+</div>
+
+<div class="output" id="outputSection">
+  <div class="output-header">
+    <h2 id="outputTitle">Investigation Checklist</h2>
+    <div class="actions">
+      <button class="act-btn act-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <button class="act-btn act-clear" onclick="clearAll()">✕ New Subject</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="stats-row">
+    <div class="stat"><div class="val" id="statTotal">0</div><div class="lbl">Total Checks</div></div>
+    <div class="stat"><div class="val" id="statDone">0</div><div class="lbl">Done</div></div>
+    <div class="stat"><div class="val" id="statPct">0%</div><div class="lbl">Complete</div></div>
+    <div class="stat"><div class="val" id="statCrit">0</div><div class="lbl">Critical Remaining</div></div>
+  </div>
+  <table id="checklistTable">
+    <thead>
+      <tr>
+        <th style="width:40px">✓</th>
+        <th style="width:90px">Category</th>
+        <th style="width:160px">Source / Database</th>
+        <th>What to Search / Look For</th>
+        <th style="width:70px">Priority</th>
+        <th>Direct Links</th>
+      </tr>
+    </thead>
+    <tbody id="checklistBody"></tbody>
+  </table>
+  <div class="suggest-box" id="suggestBox"></div>
+</div>
+
+<script>
+let checklistData = [];
+
+function enc(s){ return encodeURIComponent(s||''); }
+
+function buildRows(name, company, state, city, type){
+  const n = name.trim();
+  const c = company.trim();
+  const s = (state||'MI').toUpperCase();
+  const ci = city.trim() || 'Detroit';
+  const nEnc = enc(n), cEnc = enc(c), ciEnc = enc(ci);
+  const nPlus = n.replace(/ /g,'+'), cPlus = c.replace(/ /g,'+');
+
+  const all = [
+    // ---- PERSON ----
+    ["person","LinkedIn","Search full name + company/city",["high"],[
+      [`https://www.linkedin.com/search/results/people/?keywords=${nEnc}`,`LinkedIn — "${n}" search`],
+      [`https://www.linkedin.com/search/results/companies/?keywords=${cEnc}`,`LinkedIn — "${c}" company`],
+    ],"Full employment history, connections, endorsements, posts, employer history. Screenshot profile before subject can restrict."],
+    ["person","Facebook","Search full name",["med"],[
+      [`https://www.facebook.com/search/people/?q=${nEnc}`,`Facebook search — "${n}"`],
+    ],"Personal photos, associates, family members, location tags, groups joined."],
+    ["person","ZoomInfo","Full name + company",["med"],[
+      [`https://www.zoominfo.com/s/#!search/people/p?qf=firstname:${enc(n.split(' ')[0])};lastname:${enc(n.split(' ').slice(1).join(' '))}`,`ZoomInfo — "${n}"`],
+    ],"Email, direct phone, revenue estimates, company size, prior employers."],
+    ["person","RocketReach","Full name + company",["med"],[
+      [`https://rocketreach.co/search?name=${nPlus}&current_employer=${cPlus}`,`RocketReach — "${n}" at "${c}"`],
+    ],"Personal emails, mobile phone, company email pattern."],
+    ["person","Whitepages / BeenVerified","Full name + state",["high"],[
+      [`https://www.whitepages.com/name/${nPlus}/${s}`,`Whitepages — "${n}" in ${s}`],
+      [`https://www.spokeo.com/search?q=${nEnc}`,`Spokeo — "${n}"`],
+    ],"Home address (public record), age, relatives, prior addresses, phone numbers."],
+    ["person","National Public Data / TruthFinder","Full name",["high"],[
+      [`https://www.truthfinder.com/people-search/?firstName=${enc(n.split(' ')[0])}&lastName=${enc(n.split(' ').slice(1).join(' '))}&state=${s}`,`TruthFinder — "${n}"`],
+    ],"DOB, SSN last 4 (some sources), criminal history, relatives, prior addresses, assets."],
+
+    // ---- ENTITY RECORDS ----
+    ["entity","Michigan LARA / OpenCorporates","Company name — Michigan entity search",["crit"],[
+      [`https://cofs.lara.state.mi.us/SearchApi/Search/Search?searchType=CORP&searchTerm=${cEnc}`,`Michigan LARA — "${c}"`],
+      [`https://opencorporates.com/companies?q=${cEnc}&jurisdiction_code=us_mi&utf8=✓`,`OpenCorporates MI — "${c}"`],
+      [`https://opencorporates.com/officers?q=${nEnc}&utf8=✓`,`OpenCorporates Officers — "${n}"`],
+    ],"Entity ID, formation date, registered agent, address history, annual filing status, all officers named, all companies person is registered agent for."],
+    ["entity","Florida Sunbiz","Company name — Florida entity search",["high"],[
+      [`https://search.sunbiz.org/Inquiry/CorporationSearch/ByName?inquiryType=EntityName&inquiryDirectionType=ForwardsByName&searchNameOrder=&corporationSearchByName=${cEnc}`,`Florida Sunbiz — "${c}"`],
+    ],"Any Florida entities. Check if same address as Michigan entities = multi-state shell pattern."],
+    ["entity","OpenCorporates — All 50 States","Company name + person as officer nationwide",["high"],[
+      [`https://opencorporates.com/companies?q=${cEnc}&utf8=✓`,`OpenCorporates all states — "${c}"`],
+      [`https://opencorporates.com/officers?q=${nEnc}&utf8=✓`,`OpenCorporates officers — "${n}"`],
+    ],"Find hidden entities in other states. Same-day filings = red flag. Same address across entities = commingling indicator."],
+    ["entity","Dun & Bradstreet","Company name — business credit profile",["med"],[
+      [`https://www.dnb.com/business-directory/company-profiles.${cPlus}.html`,`D&B — "${c}"`],
+      [`https://www.dnb.com/business-directory/index.html#search?keyword=${cEnc}`,`D&B search`],
+    ],"DUNS number, annual revenue estimate, employee count, payment history, credit risk score, years in business."],
+    ["entity","SAM.gov Federal Registration","Company name + state — federal contractor registration",["crit"],[
+      [`https://sam.gov/search/?keywords=${cEnc}&index=ei&pageSize=25&page=1`,`SAM.gov — "${c}"`],
+    ],"Is company registered for federal contracts? Active/expired/debarred? UEI number, NAICS codes, cage code, bonding level."],
+
+    // ---- GOVERNMENT CONTRACTS ----
+    ["contract","USASpending.gov","Company name — federal awards",["crit"],[
+      [`https://www.usaspending.gov/search/?hash=eyJrZXl3b3JkcyI6WyIke2NQbHVzfSJdfQ==`,`USASpending — general`],
+      [`https://www.usaspending.gov/recipient/${cEnc}`,`USASpending recipient — "${c}"`],
+    ],"All federal contracts, grants, subcontracts, loans. Amount, awarding agency, period of performance."],
+    ["contract","City Procurement (Detroit)","Vendor name — council agendas and POs",["high"],[
+      [`https://detroitmi.gov/departments/office-contracting-and-procurement`,`Detroit OCP main page`],
+      [`https://detroitmi.gov/departments/city-council/resources/city-council-action`,`Detroit City Council action items`],
+    ],"Search all council agenda PDFs for company name. Look for PO numbers, contract amounts, approval dates, scope descriptions."],
+    ["contract","DPSCD Procurement","Vendor name — school district contracts",["high"],[
+      [`https://www.detroitk12.org/about-dpscd/transparency-reports/procurement-contracts`,`DPSCD Procurement page — search "${c}"`],
+      [`https://go.boarddocs.com/mi/detroit/Board.nsf/Public`,`DPSCD BoardDocs — full agenda search`],
+    ],"All RFP awards. Amount, term, scope. Search both 'Nerds Express' and 'Nerds Xpress' variants."],
+    ["contract","Michigan Schools BoardDocs","Vendor name — any Michigan school district",["high"],[
+      [`https://go.boarddocs.com/mi/detroit/Board.nsf/Public`,`DPSCD BoardDocs`],
+      [`https://go.boarddocs.com/mi/ycs/Board.nsf/Public`,`Ypsilanti Community Schools BoardDocs`],
+      [`https://go.boarddocs.com/mi/pontiac/Board.nsf/Public`,`Pontiac Schools BoardDocs`],
+      [`https://go.boarddocs.com/mi/wsddetroit/Board.nsf/Public`,`Wayne RESA BoardDocs`],
+    ],"Contract awards across all Michigan school districts. High-ROI if subject does E-Rate work."],
+    ["contract","Wayne / Oakland County Contracts","Vendor name — county procurement",["med"],[
+      [`https://www.waynecounty.com/government/purchasing/bid-opportunities.aspx`,`Wayne County Procurement`],
+      [`https://www.oakgov.com/management-and-budget/purchasing`,`Oakland County Purchasing`],
+    ],"County road commission, airport (DTW), parks, courts, sheriff contracts."],
+    ["contract","State of Michigan Procurement","Vendor name — state contracts",["med"],[
+      [`https://sigma.michigan.gov/webapp/PRDVSS2X1/AltSelfService`,`Michigan SIGMA (state vendor payments)`],
+      [`https://www.michigan.gov/dtmb/procurement`,`Michigan DTMB Procurement`],
+    ],"Any MDOT, DHHS, state university, or other state agency contracts."],
+    ["contract","GLWA / Water Authority","Vendor name — Great Lakes Water Authority",["low"],[
+      [`https://www.glwater.org/doing-business/vendor-information/`,`GLWA Vendor Info`],
+    ],"Infrastructure IT, security, networking for GLWA facilities."],
+
+    // ---- E-RATE ----
+    ["erate","E-Rate Connect / USAC","SPIN number or company name",["crit"],[
+      [`https://erateconnect.com/directory/providers/search?q=${cEnc}`,`E-Rate Connect — search "${c}"`],
+      [`https://opendata.usac.org/resource/si2h-prq7.json?$where=service_provider_name=%27${nEnc}%27`,`USAC Open Data API`],
+      [`https://fundsforlearning.com/resources/e-rate-wave-data/`,`Funds for Learning — wave data (denials/approvals)`],
+    ],"Total E-Rate committed (all years), applicants served, rejection history, SPIN status, Form 498 active, any red-light status."],
+    ["erate","USAC E-Rate Provider Login","SPIN + Form 498 banking status",["crit"],[
+      [`https://login.usac.org`,`USAC Service Provider Login`],
+    ],"Is Form 498 (banking) current? Lapsed Form 498 = ALL reimbursements blocked = major red flag + source of denials."],
+
+    // ---- COURT RECORDS ----
+    ["court","Michigan Court Case Access","Full name + company name",["crit"],[
+      [`https://micourt.courts.michigan.gov/case-search/court/LWWW`,`Michigan MOCCS — search "${n}"`],
+    ],"All Michigan civil, criminal, district, circuit, and probate court cases. Look for judgments, liens, restraining orders, criminal convictions."],
+    ["court","Wayne County Circuit Court","Full name + company name",["crit"],[
+      [`https://www.waynecounty.com/elected/clerk/courts-and-civil-division.aspx`,`Wayne County Clerk / Court Records`],
+    ],"CB (commercial) cases, civil lawsuits, judgments."],
+    ["court","Oakland County Court","Full name + company name (if Oakland County resident)",["crit"],[
+      [`https://www.oakgov.com/courts`,`Oakland County Courts`],
+    ],"If subject lives in Oakland County (Southfield, Troy, Pontiac, etc.) check here too."],
+    ["court","PACER Federal Courts","Full name + company — bankruptcy, federal civil, criminal",["crit"],[
+      [`https://pacer.uscourts.gov`,`PACER — federal court records`],
+      [`https://ecf.mieb.uscourts.gov`,`Michigan Eastern Bankruptcy Court`],
+    ],"Any federal bankruptcy, federal criminal (wire fraud, mail fraud, bribery), federal civil lawsuits, SEC cases, FTC actions."],
+    ["court","Michigan Appellate Courts","Published opinions mentioning name",["low"],[
+      [`https://www.courts.michigan.gov/courts/coa/case-search/`,`Michigan Court of Appeals`],
+    ],"Any higher-court decisions. Low probability but covers major disputes."],
+
+    // ---- FINANCIAL ----
+    ["financial","Michigan UCC Filings","Company name + individual name",["high"],[
+      [`https://www.michigan.gov/sos/0,4670,7-127-1631_8720---,00.html`,`Michigan SOS UCC Search`],
+    ],"Who has a security interest in company assets? Equipment loans, lender names, loan amounts, collateral descriptions. If Corsa or D&C appears as a secured party — that's the veil-piercing link."],
+    ["financial","IRS Tax Lien Search","Company name + individual",["high"],[
+      [`https://efts.usac.org/mobile-sharp/actions/pubuser/formNinefive`,`USAC/IRS cross-reference`],
+      [`https://www.irs.gov/businesses/small-businesses-self-employed/search-for-tax-lien`,`IRS lien basics`],
+    ],"Federal tax liens are public record. Filed in county where property is located. Check Wayne + Oakland County."],
+    ["financial","Michigan Dept of Treasury","Business tax debts",["med"],[
+      [`https://www.michigan.gov/treasury/0,4679,7-121-1751_2228---,00.html`,`Michigan Treasury — business tax`],
+    ],"Outstanding Michigan business tax liabilities, assessments, collections."],
+    ["financial","Property Records — Oakland County","Home address / business address",["high"],[
+      [`https://www.bsaonline.com/SiteSearch/SiteSearchIndex?ID=1152&ParcelSearchText=${nEnc}`,`Oakland County BSA — property search`],
+      [`https://www.oakgov.com/equalization/Pages/Property-Search.aspx`,`Oakland County Equalization`],
+    ],"Who owns the property? Mortgage lender, assessed value, tax history, any liens on the property."],
+    ["financial","Property Records — Wayne County","Business address in Detroit",["med"],[
+      [`https://www.waynecounty.com/government/treasurer/property-search.aspx`,`Wayne County Treasurer property search`],
+    ],"Who owns 440 Burroughs St or other business addresses? Assess value, tax delinquency."],
+
+    // ---- E-RATE ----
+    ["erate","Funds For Learning Denial Waves","SPIN number — rejection history",["high"],[
+      [`https://fundsforlearning.com/resources/e-rate-wave-data/`,`Funds for Learning — wave data`],
+    ],"Search wave data for SPIN number. Any rejections = compliance problem. Competitive bidding violations = most common cause (40.5% of all E-Rate denials)."],
+
+    // ---- NEWS ----
+    ["news","Crain's Detroit Business","Full name + company",["med"],[
+      [`https://www.crainsdetroit.com/search?q=${nEnc}`,`Crain's — "${n}"`],
+      [`https://www.crainsdetroit.com/search?q=${cEnc}`,`Crain's — "${c}"`],
+    ],"Business news, contract wins, awards, lawsuits, profiles. Major Detroit business publication."],
+    ["news","Detroit Free Press / Detroit News","Full name + company",["med"],[
+      [`https://www.freep.com/search/?q=${nEnc}`,`Detroit Free Press — "${n}"`],
+      [`https://www.detroitnews.com/search/?q=${cEnc}`,`Detroit News — "${c}"`],
+    ],"Local news coverage, investigative pieces, court reporting."],
+    ["news","Michigan Chronicle","Full name",["med"],[
+      [`https://michiganchronicle.com/?s=${nEnc}`,`Michigan Chronicle — "${n}"`],
+    ],"Black business community coverage, awards, profiles, community events."],
+    ["news","MLive.com","Full name + company + Michigan",["med"],[
+      [`https://www.mlive.com/search/?q=${nEnc}`,`MLive — "${n}"`],
+    ],"Statewide Michigan coverage. Contract awards, government news, court reporting."],
+    ["news","Blue Book (Construction)","Company name — subcontractor registry",["med"],[
+      [`https://www.thebluebook.com/search/subcontractors/?q=${cEnc}&loc=${ciEnc}%2C+${s}`,`Blue Book — "${c}" in ${ci}`],
+    ],"Certifications, service categories, project types, bid history, CSI Masterformat codes."],
+    ["news","Google News","Full name + company",["high"],[
+      [`https://news.google.com/search?q=${nEnc}+${cEnc}`,`Google News — "${n}" + "${c}"`],
+      [`https://news.google.com/search?q=${nEnc}+lawsuit+fraud+Michigan`,`Google News — "${n}" legal issues`],
+    ],"Any press coverage. Search name + 'lawsuit', 'fraud', 'contract', 'award', 'indictment'."],
+
+    // ---- SOCIAL ----
+    ["social","Instagram / Twitter / X","Full name + company username search",["low"],[
+      [`https://www.instagram.com/${n.replace(/\s/g,'')}`,`Instagram — @${n.replace(/\s/g,'').toLowerCase()}`],
+      [`https://x.com/search?q=${nEnc}&f=user`,`X/Twitter — "${n}"`],
+    ],"Personal and business activity, associates, lifestyle indicators, location data, event attendance."],
+    ["social","Facebook","Full name search + business page",["med"],[
+      [`https://www.facebook.com/search/people/?q=${nEnc}`,`Facebook — "${n}"`],
+      [`https://www.facebook.com/search/pages/?q=${cEnc}`,`Facebook — "${c}" business page`],
+    ],"Personal network, business page reviews, photos, check-ins, public posts."],
+
+    // ---- FEDERAL ----
+    ["federal","SEC EDGAR","Company name — securities filings",["low"],[
+      [`https://efts.sec.gov/LATEST/search-index?q=${cEnc}&dateRange=custom&startdt=2010-01-01`,`SEC EDGAR — "${c}"`],
+    ],"Any SEC filings, investor disclosures, securities violations. More relevant if company raised investment capital."],
+    ["federal","FTC Actions","Company name + individual — FTC complaints",["low"],[
+      [`https://www.ftc.gov/consumer-protection/enforcement/cases-proceedings?search=${nEnc}`,`FTC enforcement — "${n}"`],
+    ],"Any FTC consumer protection or competition enforcement actions."],
+    ["federal","SBA 8(a) Certification","Company name — SBA program participation",["med"],[
+      [`https://sam.gov/search/?index=ed&page=1&pageSize=25&sort=relevance&sfm%5Bfilters%5D%5BprogramTypeFilter%5D%5B%5D=sba8a&sfm%5Bkeyword%5D=${cEnc}`,`SAM.gov SBA 8(a) — "${c}"`],
+    ],"Is company in SBA 8(a) program? Who is the primary owner? Application history, eligibility status."],
+    ["federal","FOIA / Public Records Requests","Agency-specific requests",["low"],[
+      [`https://www.foia.gov/agency-search.html`,`FOIA.gov — agency finder`],
+    ],"If other databases don't have contract details, submit FOIA request to City of Detroit, Wayne County, or relevant federal agency."],
+  ];
+
+  // filter by type
+  const catMap = {
+    business: ["entity","contract","erate","financial","news"],
+    person:   ["person","court","financial","social","news"],
+    contracts:["contract","erate","federal"],
+    legal:    ["court","financial","person"],
+    full:     all.map(r=>r[0])
+  };
+  const allowed = type==="full" ? null : catMap[type];
+  return allowed ? all.filter(r=>allowed.includes(r[0])) : all;
+}
+
+function catClass(cat){
+  const m={entity:"c-entity",person:"c-person",court:"c-court",contract:"c-contract",
+           financial:"c-financial",erate:"c-erate",property:"c-property",
+           news:"c-news",social:"c-social",federal:"c-federal"};
+  return m[cat]||"c-news";
+}
+function priClass(p){
+  return {crit:"p-crit",high:"p-high",med:"p-med",low:"p-low"}[p]||"p-low";
+}
+function priLabel(p){
+  return {crit:"CRITICAL",high:"HIGH",med:"MEDIUM",low:"LOW"}[p]||p.toUpperCase();
+}
+
+function generateChecklist(){
+  const name    = document.getElementById('subjectName').value.trim();
+  const company = document.getElementById('companyName').value.trim();
+  const state   = document.getElementById('stateCode').value.trim()||'MI';
+  const city    = document.getElementById('cityName').value.trim()||'Detroit';
+  const type    = document.getElementById('invType').value;
+  if(!name){ alert('Please enter a subject name.'); return; }
+
+  checklistData = buildRows(name, company, state, city, type);
+
+  document.getElementById('outputTitle').textContent =
+    `Investigation: ${name}${company?' / '+company:''}`;
+  document.getElementById('outputSection').style.display='block';
+
+  renderTable();
+  renderSuggestions(name, company, state, city);
+
+  document.getElementById('outputSection').scrollIntoView({behavior:'smooth'});
+}
+
+function renderTable(){
+  const tbody = document.getElementById('checklistBody');
+  tbody.innerHTML='';
+  let done=0, crit=0;
+
+  checklistData.forEach((row,idx)=>{
+    const [cat, src, what, priorities, links, tip] = row;
+    const pri = priorities[0];
+    const isDone = row[6]===true;
+    if(isDone) done++;
+    if(!isDone && pri==='crit') crit++;
+
+    const tr = document.createElement('tr');
+    const linkHtml = links.map((l,i)=>
+      `<a href="${l[0]}" target="_blank" class="${i>0?'extra':''}">${l[1]}</a>`
+    ).join('');
+    tr.innerHTML=`
+      <td style="text-align:center">
+        <input type="checkbox" ${isDone?'checked':''} onchange="toggleDone(${idx},this.checked)" style="width:16px;height:16px;cursor:pointer;">
+      </td>
+      <td><span class="cat-badge ${catClass(cat)}">${cat.toUpperCase()}</span></td>
+      <td style="font-weight:600;color:#1a2340">${src}</td>
+      <td>
+        <div style="font-size:11px;color:#445566;margin-bottom:4px">${what}</div>
+        <div style="font-size:10px;color:#778899;font-style:italic">${tip||''}</div>
+      </td>
+      <td><span class="priority-badge ${priClass(pri)}">${priLabel(pri)}</span></td>
+      <td class="link-cell">${linkHtml}</td>`;
+    if(isDone) tr.style.opacity='0.5';
+    tbody.appendChild(tr);
+  });
+
+  const total=checklistData.length, pct=Math.round(done/total*100)||0;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statDone').textContent=done;
+  document.getElementById('statPct').textContent=pct+'%';
+  document.getElementById('statCrit').textContent=crit;
+  document.getElementById('progressFill').style.width=pct+'%';
+}
+
+function toggleDone(idx, checked){
+  checklistData[idx][6]=checked;
+  renderTable();
+}
+
+function renderSuggestions(name, company, state, city){
+  const box = document.getElementById('suggestBox');
+  box.innerHTML=`
+    <strong>💡 Additional Research Suggestions for "${name}"${company?' / '+company:''}:</strong>
+    <ul>
+      <li>Search <a href="https://www.infotracer.com/people/${enc(name.replace(/ /g,'-'))}" target="_blank">InfoTracer</a> and <a href="https://www.instantcheckmate.com/people/${enc(name.split(' ')[0]+'-'+name.split(' ').slice(1).join('-'))}" target="_blank">InstantCheckmate</a> for DOB, relatives, criminal history.</li>
+      <li>Check <a href="https://opencorporates.com/officers?q=${enc(name)}&utf8=✓" target="_blank">OpenCorporates Officers</a> — find EVERY company ${name} has ever been an officer or agent for, in ALL states.</li>
+      <li>Search <a href="https://efts.usac.org/mobile-sharp/actions/pubuser/formNinefive" target="_blank">USAC</a> for any E-Rate red-light status or Form 498 lapse on any SPIN tied to ${company||'this company'}.</li>
+      <li>Run <a href="https://www.courtlistener.com/?q=${enc(name)}" target="_blank">CourtListener</a> for any federal court opinions mentioning ${name}.</li>
+      <li>Check <a href="https://bsaonline.com" target="_blank">Oakland County BSA</a> property records for home address to identify mortgage lenders and assess asset value.</li>
+      <li>Try <a href="https://www.idverify.com" target="_blank">ID Verify</a> or <a href="https://backgroundcheck.run/name/${enc(name.split(' ')[0])}+${enc(name.split(' ').slice(1).join(' '))}/${state.toLowerCase()}" target="_blank">BackgroundCheck.run</a> for free public criminal record check.</li>
+      <li>Search <a href="https://awards.michigan.gov/MIDIVS/vendor/search" target="_blank">Michigan Vendor Lookup</a> for any state-level certifications, MBE/DBE registration, bonding.</li>
+      <li>Check <a href="https://www.sec.gov/cgi-bin/browse-edgar?company=${enc(company)}&CIK=&type=&dateb=&owner=include&count=40&search_text=&action=getcompany" target="_blank">SEC EDGAR</a> for any securities-related disclosures or investor activity.</li>
+      <li>Search <a href="https://www.ripoffreport.com/search?query=${enc(name)}" target="_blank">Ripoff Report</a> and <a href="https://www.bbb.org/search?find_text=${enc(company)}&find_loc=${ci}%2C+${state}" target="_blank">BBB Complaints</a> for consumer fraud complaints.</li>
+      <li>Ask Crystal to run a full deep-dive and compile a Word doc + mind map for this subject using this checklist as the base.</li>
+    </ul>`;
+}
+
+function clearAll(){
+  document.getElementById('subjectName').value='';
+  document.getElementById('companyName').value='';
+  document.getElementById('stateCode').value='';
+  document.getElementById('cityName').value='';
+  document.getElementById('outputSection').style.display='none';
+  checklistData=[];
+}
+
+// Auto-fill example if URL param ?name=... is present
+const urlParams = new URLSearchParams(window.location.search);
+if(urlParams.get('name')){
+  document.getElementById('subjectName').value = urlParams.get('name');
+  if(urlParams.get('company')) document.getElementById('companyName').value = urlParams.get('company');
+  if(urlParams.get('state'))   document.getElementById('stateCode').value   = urlParams.get('state');
+  if(urlParams.get('city'))    document.getElementById('cityName').value    = urlParams.get('city');
+  generateChecklist();
+}
+</script>
+</body>
+</html>
