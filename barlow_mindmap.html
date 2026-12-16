@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dustin Barlow / Nerds Xpress — Intelligence Network Map</title>
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0e1a; font-family: 'Segoe UI', Arial, sans-serif; color: #e0e6f0; }
+
+  .header {
+    background: linear-gradient(135deg, #1a1f3a 0%, #0d1226 100%);
+    padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid #2a3a6a;
+  }
+  .header h1 { font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: 1px; }
+  .header h1 span { color: #f0a500; }
+  .header .sub { font-size: 11px; color: #8899bb; margin-top: 3px; }
+  .badge { background: #cc2200; color: white; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+
+  .legend {
+    position: fixed; top: 90px; left: 18px; z-index: 100;
+    background: rgba(10,14,26,0.92); border: 1px solid #2a3a6a;
+    border-radius: 8px; padding: 14px 18px; min-width: 170px;
+  }
+  .legend h3 { font-size: 11px; color: #aab4cc; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+  .leg-item { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+  .leg-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+  .stats-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,14,26,0.95); border-top: 1px solid #2a3a6a;
+    display: flex; padding: 10px 24px; gap: 32px;
+  }
+  .stat { text-align: center; }
+  .stat .val { font-size: 20px; font-weight: 700; color: #f0a500; }
+  .stat .lbl { font-size: 10px; color: #8899bb; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .info-panel {
+    position: fixed; top: 90px; right: 18px; z-index: 100;
+    background: rgba(10,14,26,0.95); border: 1px solid #2a3a6a;
+    border-radius: 8px; padding: 16px 20px; width: 280px;
+    display: none;
+  }
+  .info-panel h3 { font-size: 14px; color: #f0a500; margin-bottom: 8px; }
+  .info-panel p { font-size: 11px; color: #aab4cc; line-height: 1.6; }
+  .info-panel .link { display: block; margin-top: 8px; color: #4a9eff; font-size: 11px; text-decoration: none; }
+  .info-panel .link:hover { text-decoration: underline; }
+  .info-panel .close-btn { float: right; cursor: pointer; color: #666; font-size: 16px; margin-top: -4px; }
+
+  #network { width: 100%; height: calc(100vh - 130px); margin-top: 70px; }
+
+  .title-row { display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-row">
+    <h1>DUSTIN BARLOW / <span>NERDS XPRESS</span> — ENTITY INTELLIGENCE MAP</h1>
+    <div class="sub">10 entities · 4 key associates · $4.0M+ confirmed contracts · 1 active litigation · Last updated Dec 16, 2026</div>
+  </div>
+  <div class="badge">CONFIDENTIAL</div>
+</div>
+
+<div class="legend">
+  <h3>Legend</h3>
+  <div class="leg-item"><div class="leg-dot" style="background:#f0a500"></div> Subject</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#cc2200"></div> Shell / Inactive</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#2277dd"></div> Active Entity</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#22aa55"></div> Gov't Contract</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#aa44cc"></div> Key Person</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#dd7700"></div> JV / Partner</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#cc3366"></div> Litigation</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#1a7a7a"></div> E-Rate Client</div>
+</div>
+
+<div class="info-panel" id="infoPanel">
+  <span class="close-btn" onclick="document.getElementById('infoPanel').style.display='none'">✕</span>
+  <h3 id="panelTitle">Node Detail</h3>
+  <p id="panelBody"></p>
+  <a id="panelLink" class="link" href="#" target="_blank"></a>
+</div>
+
+<div id="network"></div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="val">10</div><div class="lbl">Entities</div></div>
+  <div class="stat"><div class="val">$4.0M+</div><div class="lbl">Gov't Contracts</div></div>
+  <div class="stat"><div class="val">22</div><div class="lbl">E-Rate Districts</div></div>
+  <div class="stat"><div class="val">$2.4M+</div><div class="lbl">City of Detroit</div></div>
+  <div class="stat"><div class="val">$145K+</div><div class="lbl">DPSCD</div></div>
+  <div class="stat"><div class="val">$1.6M</div><div class="lbl">E-Rate Committed</div></div>
+  <div class="stat"><div class="val">1</div><div class="lbl">Active Case</div></div>
+  <div class="stat"><div class="val">$67K+</div><div class="lbl">E-Rate Denied</div></div>
+</div>
+
+<script>
+const nodeInfo = {
+  "barlow": {
+    title: "Dustin Barlow — SUBJECT",
+    body: "DOB ~1988. Lawrence Tech — Computer Engineering. CEO/Founder Nerds Xpress. Home: 23501 Coventry Woods Ln, Southfield MI 48034. Phone: 313-460-0407. Email: dbarlow@nerdsxpress.com. Oakland County Elite 40 Under 40 (2020).",
+    link: "https://www.linkedin.com/in/dustinbarlow", linkText: "LinkedIn Profile"
+  },
+  "nx_llc": {
+    title: "Nerds Xpress, LLC (MI-801610661)",
+    body: "PRIMARY OPERATING COMPANY. E-Rate SPIN 143052558. Address: 440 Burroughs St Suite 607, Detroit MI 48202 (TechTown, Wayne State Research Park). Also: 25240 Lahser Rd Ste 2, Southfield MI 48033. $2.4M+ City of Detroit contracts. $1.6M E-Rate committed.",
+    link: "https://opencorporates.com/companies/us_mi/801610661", linkText: "OpenCorporates Record"
+  },
+  "nx_inc": {
+    title: "Nerds Express, Inc. (MI Corp)",
+    body: "Michigan Corporation. Used for DPSCD contracting and E-Rate billing. Same address as Nerds Xpress LLC. Contracts: RFP 25-0097 ($57,789.72), RFP 26-0325 ($27,620.64). E-Rate Form 470 for Ypsilanti Community Schools.",
+    link: "https://go.boarddocs.com/mi/detroit/Board.nsf/files/DEPJTA4EB25B/$file/25-0097%20Nerds%20Express%20Complete%20Contract-%20PE.pdf", linkText: "DPSCD Contract PDF"
+  },
+  "corsa": {
+    title: "⚠ Corsa Executive Holdings, LLC (MI-802238443)",
+    body: "RED FLAG: Filed SAME DAY as D&C (Sept 21, 2018). Zero public presence. No clients, no website, no contracts. Address: 25240 Lahser Rd Ste 2, Southfield MI 48033. Registered agent: Dustin Barlow. Named defendant in 2026-CB litigation. Likely SHELL / ASSET FUNNEL.",
+    link: "https://opencorporates.com/companies/us_mi/802238443", linkText: "OpenCorporates Record"
+  },
+  "dc_exports": {
+    title: "⚠ D & C Executive Exports LLC (MI-802238544)",
+    body: "RED FLAG: Filed SAME DAY as Corsa (Sept 21, 2018). Zero public presence. Name does not match IT business — 'exports' suggests asset movement. Address: 440 Burroughs St Suite 607, Detroit MI. Purpose completely unknown.",
+    link: "https://opencorporates.com/companies/us_mi/802238544", linkText: "OpenCorporates Record"
+  },
+  "nx_group": {
+    title: "Nerds Xpress Group LLC (MI-802798386)",
+    body: "Filed January 27, 2022 — same period as Florida entities. Address: 12680 Westwood St, Detroit 48223 (RESIDENTIAL address). Purpose unclear. No public contracts or clients found.",
+    link: "https://opencorporates.com/companies/us_mi/802798386", linkText: "OpenCorporates Record"
+  },
+  "barlow_ent": {
+    title: "⚠ Barlow Enterprises, LLC (MI-801695992) — REVOKED",
+    body: "REVOKED March 2, 2020. Address: 23484 Noel Drive, Southfield MI 48075. Residential address. Dissolved during COVID. No web presence. Pattern: entity dissolution followed by rapid creation of new entities.",
+    link: "", linkText: ""
+  },
+  "securetech": {
+    title: "SecureTech Enterprises, LLC (FL-L22000108614)",
+    body: "Florida LLC filed 2022. Dustin Barlow listed as Manager. Website: securetech-enterprises.com. Manager address: 440 Burroughs St Suite 607, Detroit MI 48202. Security + managed IT services.",
+    link: "https://securetech-enterprises.com", linkText: "Website"
+  },
+  "ffgnx_llc": {
+    title: "Fact Finders Nerds Xpress Collaborative, LLC (FL-L22000307133)",
+    body: "Florida LLC filed 2022. Formal JV entity for FFGNX brand. Address: 1200 Brickell Ave Ste 1950, Miami FL 33131. Joint venture between Fact Finders Group (Kenneth Webb Sr.) and Nerds Xpress (Dustin Barlow). Website: ffgnx.com. SBA 8(a), MBE, DBE, ACDBE certified.",
+    link: "https://ffgnx.com", linkText: "FFGNX Website"
+  },
+  "kenneth_webb": {
+    title: "Kenneth Webb, Sr. — FFGNX Partner",
+    body: "Founder/President/CEO, Fact Finders Group, Inc. Matteson, IL. 32-year Chicago Police Dept veteran (Internal Affairs, Organized Crime). Marine Corps Reserve 6 years. BA Criminal Justice Chicago State Univ; MPA Illinois Institute of Technology. SBA 8(a), VOSB, MBE, DBE, ACDBE. VP US Minority Contractors Association.",
+    link: "https://factfindersgroup.com", linkText: "Fact Finders Group Website"
+  },
+  "eze_ejelonu": {
+    title: "Eze Ejelonu — Best Network Design Partner",
+    body: "President, Best Network Design LLC + Best Network Design & Associates LLC. Education: MSU BA English (2001-2005), CMU MBA. Prior: Ayming USA, First Data Corp. DBE/MBE certified. Founded BND 2014. Featured US DOT 'Connecting the DOTs' (June 2024). AMAC Detroit Chapter.",
+    link: "https://www.linkedin.com/in/eze-ejelonu-3b66683b", linkText: "LinkedIn Profile"
+  },
+  "arik_trysker": {
+    title: "Arik Trysker — Best Network Design Owner",
+    body: "Owner, Best Network Design LLC (Canton, MI — MI 801738216). Also Owner, Spa Revolution LLC (Hollywood FL — cosmetics). BND at 46035 Graystone Ln Ste A, Canton MI 48187.",
+    link: "https://www.linkedin.com/in/arik-trysker-31008050", linkText: "LinkedIn Profile"
+  },
+  "vincent_fuller": {
+    title: "Vincent Fuller — Former Nerds Xpress Employee",
+    body: "Now: IT Specialist at Detroit Wayne Integrated Health Network (DWIHN). Former: IT technician at Nerds Xpress LLC. Also: Founder, Nuclear Nerd Entertainment (graphic design, gaming, music).",
+    link: "https://www.zoominfo.com/p/Vincent-Fuller/7456917569", linkText: "ZoomInfo Profile"
+  },
+  "city_detroit": {
+    title: "City of Detroit — $2,392,000+ in Contracts",
+    body: "Contract 6002889: $1.5M (Nov 2020-Nov 2023) structured cabling. PO 3079852: $750K (Nov 2024-Jan 2028). May 2024: $500K Genetec CCTV. May 2024: $116,800. Jan 2025: ~$25,200 Genetec maintenance. Sept 2023 bid: 1 bid received (sole bidder), 40 pts scored.",
+    link: "https://detroitmi.gov/departments/office-contracting-and-procurement", linkText: "Detroit Procurement"
+  },
+  "dpscd": {
+    title: "DPSCD — $145K+ in Contracts (Nerds Express Inc)",
+    body: "RFP 25-0097: $57,789.72 (Feb 2025-Jun 2026) Southeastern HS security system. RFP 25-0076: amount TBD — Southeastern Security System Additions. RFP 26-0325: $27,620.64 (May 2026-Jun 2027) CMA Tech & Security. Physical Security Parts & Services: ongoing, amount TBD.",
+    link: "https://www.detroitk12.org/about-dpscd/transparency-reports/procurement-contracts", linkText: "DPSCD Procurement Page"
+  },
+  "gordie_howe": {
+    title: "Gordie Howe International Bridge — Subcontract",
+    body: "Teaming: Best Network Design & Associates (Eze Ejelonu) + Nerds Xpress (Dustin Barlow). Scope: low-voltage electrical, security cameras, telecom, EV charging infrastructure. Period: FY2023-FY2024. Amount: unknown (subcontract). Opened July 27, 2026.",
+    link: "https://gordiehoweinternationalbridge.com/wp-content/uploads/2025/03/Report-CB-YinR-2023-2024-2024-08-01-final.pdf", linkText: "Community Benefits Report"
+  },
+  "erate_clients": {
+    title: "E-Rate School Districts (22 Michigan Districts)",
+    body: "SPIN 143052558: $1.6M committed across 43 FRNs, 22 applicants. Confirmed: George Washington Carver Academy (Highland Park MI) $39,086.60. Ypsilanti Community Schools (Form 470 240018536). REJECTIONS: $67K+ denied across FY2024-FY2026 waves — competitive bidding violations likely cause.",
+    link: "https://erateconnect.com/directory/providers/nerds-xpress-llc-143052558", linkText: "E-Rate Connect Profile"
+  },
+  "litigation": {
+    title: "⚠ LITIGATION — Case 2026-__________-CB",
+    body: "Wayne or Oakland County Circuit Court Business. Filed 2026. Defendants: Nerds Xpress LLC + Nerds Express Inc + Corsa Executive Holdings LLC + Dustin Barlow (individual). Theory: corporate veil piercing / alter ego. Corsa framed as money-receiving shell. First known lawsuit against this network.",
+    link: "https://www.mileg.app.legislature.mi.gov/", linkText: "Michigan Court Records"
+  },
+  "bnd": {
+    title: "Best Network Design & Associates, LLC (MI-802310095)",
+    body: "Active Michigan LLC. President: Eze Ejelonu. Address: 18249 Wyoming St, Detroit MI 48221. Founded April 11, 2019. DBE/MBE certified. Teamed with Nerds Xpress on Gordie Howe Bridge. Featured in US DOT newsletter June 2024.",
+    link: "https://www.transportation.gov/sites/dot.gov/files/2024-06/Connecting%20the%20DOTs_May-June%202024_.pdf", linkText: "DOT Newsletter Feature"
+  }
+};
+
+const nodes = new vis.DataSet([
+  // CENTER — SUBJECT
+  { id: "barlow", label: "DUSTIN\nBARLOW", color: { background: "#f0a500", border: "#c07800", highlight: { background: "#ffc000", border: "#f0a500" }}, font: { color: "#000", size: 15, face: "Segoe UI", bold: true }, shape: "circle", size: 48, shadow: { enabled: true, color: "rgba(240,165,0,0.5)", size: 20 }},
+
+  // MICHIGAN ACTIVE ENTITIES
+  { id: "nx_llc", label: "Nerds Xpress\nLLC (PRIMARY)", color: { background: "#2277dd", border: "#1a5baa", highlight: { background: "#3388ff", border: "#2277dd" }}, font: { color: "#fff", size: 13, face: "Segoe UI" }, shape: "box", shadow: true },
+  { id: "nx_inc", label: "Nerds Express\nInc.", color: { background: "#1a66cc", border: "#1452a0", highlight: { background: "#2277dd", border: "#1a66cc" }}, font: { color: "#fff", size: 12 }, shape: "box", shadow: true },
+  { id: "corsa", label: "⚠ Corsa Executive\nHoldings LLC", color: { background: "#cc2200", border: "#991a00", highlight: { background: "#ee3300", border: "#cc2200" }}, font: { color: "#fff", size: 12, bold: true }, shape: "box", shadow: { enabled: true, color: "rgba(204,34,0,0.4)", size: 12 }},
+  { id: "dc_exports", label: "⚠ D&C Executive\nExports LLC", color: { background: "#cc2200", border: "#991a00", highlight: { background: "#ee3300", border: "#cc2200" }}, font: { color: "#fff", size: 12, bold: true }, shape: "box", shadow: true },
+  { id: "nx_group", label: "Nerds Xpress\nGroup LLC", color: { background: "#994400", border: "#772200", highlight: { background: "#bb5500", border: "#994400" }}, font: { color: "#fff", size: 12 }, shape: "box" },
+  { id: "barlow_ent", label: "✕ Barlow Enterprises\n(REVOKED 2020)", color: { background: "#444455", border: "#333344" }, font: { color: "#aaa", size: 11 }, shape: "box" },
+
+  // FLORIDA ENTITIES
+  { id: "securetech", label: "SecureTech\nEnterprises (FL)", color: { background: "#2255aa", border: "#1a4488" }, font: { color: "#fff", size: 12 }, shape: "box" },
+  { id: "ffgnx_llc", label: "FFGNX\nCollaborative (FL)", color: { background: "#dd7700", border: "#bb5500", highlight: { background: "#ff8800", border: "#dd7700" }}, font: { color: "#fff", size: 12 }, shape: "box", shadow: true },
+
+  // KEY PEOPLE
+  { id: "kenneth_webb", label: "Kenneth Webb Sr.\nFact Finders Group", color: { background: "#aa44cc", border: "#882299", highlight: { background: "#cc55ee", border: "#aa44cc" }}, font: { color: "#fff", size: 12 }, shape: "ellipse", shadow: true },
+  { id: "eze_ejelonu", label: "Eze Ejelonu\nBest Network Design", color: { background: "#aa44cc", border: "#882299" }, font: { color: "#fff", size: 12 }, shape: "ellipse" },
+  { id: "arik_trysker", label: "Arik Trysker\nBND Owner", color: { background: "#883399", border: "#662277" }, font: { color: "#fff", size: 11 }, shape: "ellipse" },
+  { id: "vincent_fuller", label: "Vincent Fuller\n(Former Employee)", color: { background: "#664477", border: "#442255" }, font: { color: "#ddd", size: 11 }, shape: "ellipse" },
+
+  // CONTRACTS / CLIENTS
+  { id: "city_detroit", label: "City of Detroit\n$2.4M+", color: { background: "#22aa55", border: "#118833", highlight: { background: "#33cc66", border: "#22aa55" }}, font: { color: "#fff", size: 13, bold: true }, shape: "diamond", size: 30, shadow: true },
+  { id: "dpscd", label: "DPSCD\n$145K+", color: { background: "#22aa55", border: "#118833" }, font: { color: "#fff", size: 13, bold: true }, shape: "diamond", size: 24, shadow: true },
+  { id: "gordie_howe", label: "Gordie Howe\nBridge (Sub)", color: { background: "#1a8855", border: "#116633" }, font: { color: "#fff", size: 12 }, shape: "diamond", size: 20 },
+  { id: "erate_clients", label: "E-Rate\n22 MI Districts\n$1.6M", color: { background: "#1a7a7a", border: "#116060", highlight: { background: "#22aaaa", border: "#1a7a7a" }}, font: { color: "#fff", size: 12, bold: true }, shape: "diamond", size: 26, shadow: true },
+  { id: "bnd", label: "Best Network\nDesign LLC", color: { background: "#dd7700", border: "#bb5500" }, font: { color: "#fff", size: 12 }, shape: "box" },
+
+  // LITIGATION
+  { id: "litigation", label: "⚖ LITIGATION\n2026-CB\nActive Case", color: { background: "#cc3366", border: "#aa1144", highlight: { background: "#ee4477", border: "#cc3366" }}, font: { color: "#fff", size: 12, bold: true }, shape: "star", size: 30, shadow: { enabled: true, color: "rgba(204,51,102,0.5)", size: 16 }}
+]);
+
+const edges = new vis.DataSet([
+  // Barlow owns entities
+  { from: "barlow", to: "nx_llc", label: "Founder/CEO", color: { color: "#f0a500" }, width: 3, dashes: false },
+  { from: "barlow", to: "nx_inc", label: "controls", color: { color: "#f0a500" }, width: 2 },
+  { from: "barlow", to: "corsa", label: "Reg. Agent\nSame-day filing", color: { color: "#cc2200" }, width: 2.5, dashes: [5,5] },
+  { from: "barlow", to: "dc_exports", label: "Reg. Agent\nSame-day filing", color: { color: "#cc2200" }, width: 2.5, dashes: [5,5] },
+  { from: "barlow", to: "nx_group", label: "controls", color: { color: "#f0a500" }, width: 1.5 },
+  { from: "barlow", to: "barlow_ent", label: "owner\n(dissolved)", color: { color: "#666677" }, width: 1, dashes: [3,3] },
+  { from: "barlow", to: "securetech", label: "Manager", color: { color: "#f0a500" }, width: 2 },
+
+  // JV connections
+  { from: "barlow", to: "ffgnx_llc", label: "VP IT", color: { color: "#dd7700" }, width: 2 },
+  { from: "kenneth_webb", to: "ffgnx_llc", label: "President", color: { color: "#aa44cc" }, width: 2 },
+  { from: "nx_llc", to: "ffgnx_llc", label: "JV entity", color: { color: "#dd7700" }, width: 1.5, dashes: [4,4] },
+
+  // Best Network Design
+  { from: "eze_ejelonu", to: "bnd", label: "President", color: { color: "#aa44cc" }, width: 2 },
+  { from: "arik_trysker", to: "bnd", label: "Owner", color: { color: "#883399" }, width: 1.5 },
+  { from: "nx_llc", to: "bnd", label: "teaming\npartner", color: { color: "#dd7700" }, width: 2, dashes: [4,4] },
+
+  // Former employee
+  { from: "nx_llc", to: "vincent_fuller", label: "former\nemployee", color: { color: "#664477" }, width: 1, dashes: [3,3] },
+
+  // Contracts
+  { from: "nx_llc", to: "city_detroit", label: "$1.5M (2020)\n$750K (2024)\n$500K CCTV", color: { color: "#22aa55" }, width: 3 },
+  { from: "nx_inc", to: "dpscd", label: "$57K (RFP 25-0097)\n$27K (RFP 26-0325)", color: { color: "#22aa55" }, width: 2 },
+  { from: "nx_llc", to: "dpscd", label: "RFP 25-0076\n(amount TBD)", color: { color: "#22aa55" }, width: 1.5 },
+  { from: "nx_llc", to: "erate_clients", label: "SPIN 143052558\n43 FRNs / 22 districts", color: { color: "#1a7a7a" }, width: 2.5 },
+  { from: "bnd", to: "gordie_howe", label: "subcontract\nteaming", color: { color: "#1a8855" }, width: 2 },
+  { from: "nx_llc", to: "gordie_howe", label: "teaming\npartner", color: { color: "#1a8855" }, width: 2 },
+  { from: "ffgnx_llc", to: "city_detroit", label: "govt clients", color: { color: "#22aa55" }, width: 1.5, dashes: [3,3] },
+
+  // Litigation
+  { from: "litigation", to: "nx_llc", color: { color: "#cc3366" }, width: 2 },
+  { from: "litigation", to: "nx_inc", color: { color: "#cc3366" }, width: 2 },
+  { from: "litigation", to: "corsa", color: { color: "#cc3366" }, width: 2.5 },
+  { from: "litigation", to: "barlow", color: { color: "#cc3366" }, width: 2.5 },
+
+  // Address connections (same address = potential commingling)
+  { from: "corsa", to: "nx_llc", label: "SAME\nADDRESS", color: { color: "#cc2200" }, width: 1.5, dashes: [2,4] },
+  { from: "nx_inc", to: "nx_llc", label: "SAME\nADDRESS", color: { color: "#aa2200" }, width: 1.5, dashes: [2,4] },
+]);
+
+const container = document.getElementById("network");
+const data = { nodes, edges };
+const options = {
+  layout: {
+    improvedLayout: true,
+    hierarchical: { enabled: false }
+  },
+  physics: {
+    enabled: true,
+    stabilization: { iterations: 300 },
+    barnesHut: {
+      gravitationalConstant: -8000,
+      centralGravity: 0.3,
+      springLength: 160,
+      springConstant: 0.04,
+      damping: 0.09
+    }
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 200,
+    navigationButtons: true,
+    keyboard: true,
+    zoomView: true
+  },
+  edges: {
+    font: { size: 9, color: "#8899bb", strokeWidth: 2, strokeColor: "#0a0e1a" },
+    smooth: { type: "dynamic" },
+    arrows: { to: { enabled: true, scaleFactor: 0.6 }}
+  },
+  nodes: {
+    font: { face: "Segoe UI" }
+  }
+};
+
+const network = new vis.Network(container, data, options);
+
+network.on("click", function(params) {
+  if (params.nodes.length > 0) {
+    const id = params.nodes[0];
+    const info = nodeInfo[id];
+    if (info) {
+      document.getElementById("panelTitle").textContent = info.title;
+      document.getElementById("panelBody").textContent = info.body;
+      const link = document.getElementById("panelLink");
+      if (info.link) {
+        link.href = info.link;
+        link.textContent = "→ " + info.linkText;
+        link.style.display = "block";
+      } else { link.style.display = "none"; }
+      document.getElementById("infoPanel").style.display = "block";
+    }
+  }
+});
+</script>
+</body>
+</html>
