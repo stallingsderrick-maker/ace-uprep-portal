@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Intelligence — Master Deliverables Index</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0e1a; font-family:'Segoe UI',Arial,sans-serif; color:#dde4f0; min-height:100vh; }
+
+  .header {
+    background:linear-gradient(135deg,#1a1f3a 0%,#0d1226 100%);
+    padding:22px 36px; border-bottom:2px solid #2a3a6a;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .header h1 { font-size:22px; font-weight:800; color:#fff; letter-spacing:1px; }
+  .header h1 span { color:#f0a500; }
+  .header .sub { font-size:11px; color:#8899bb; margin-top:4px; }
+  .badge { background:#cc2200; color:#fff; padding:5px 12px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:1px; }
+
+  .section { padding:28px 36px 0; }
+  .section-title {
+    font-size:11px; text-transform:uppercase; letter-spacing:2px;
+    color:#f0a500; font-weight:700; margin-bottom:14px;
+    border-bottom:1px solid #1e2a44; padding-bottom:6px;
+  }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; margin-bottom:28px; }
+
+  .card {
+    background:#111826; border:1px solid #1e2a44; border-radius:8px;
+    padding:16px 18px; transition:border-color 0.2s, transform 0.1s;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .card:hover { border-color:#2a4a8a; transform:translateY(-2px); }
+
+  .card-top { display:flex; align-items:flex-start; gap:10px; }
+  .card-icon { font-size:22px; flex-shrink:0; margin-top:2px; }
+  .card-title { font-size:13px; font-weight:700; color:#e0e8ff; line-height:1.3; }
+  .card-meta { font-size:10px; color:#8899bb; margin-top:1px; }
+  .card-desc { font-size:11px; color:#9aaac8; line-height:1.5; }
+
+  .card-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .link-btn {
+    display:inline-block; padding:5px 12px; border-radius:4px;
+    font-size:11px; font-weight:600; text-decoration:none;
+    transition:opacity 0.15s;
+  }
+  .link-btn:hover { opacity:0.85; }
+  .btn-blue   { background:#1a4a99; color:#fff; }
+  .btn-green  { background:#1a6633; color:#fff; }
+  .btn-gold   { background:#7a5500; color:#fff; }
+  .btn-purple { background:#5a2277; color:#fff; }
+
+  .tag { display:inline-block; padding:2px 7px; border-radius:3px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+  .tag-live    { background:#1a4428; color:#22cc66; }
+  .tag-drive   { background:#1a2f5a; color:#4a9eff; }
+  .tag-new     { background:#7a2200; color:#ff7755; }
+
+  .footer { text-align:center; padding:24px; color:#445566; font-size:10px; border-top:1px solid #1e2a44; margin-top:24px; }
+
+  .search-bar { padding:16px 36px; }
+  .search-bar input {
+    width:100%; max-width:500px; background:#111826; border:1px solid #2a3a6a;
+    color:#dde4f0; padding:9px 14px; border-radius:6px; font-size:13px;
+  }
+  .search-bar input::placeholder { color:#556677; }
+
+  .total-bar {
+    background:#111826; border:1px solid #1e2a44; border-radius:6px;
+    padding:12px 20px; margin:14px 36px 0;
+    display:flex; gap:28px; flex-wrap:wrap;
+  }
+  .total-item .val { font-size:18px; font-weight:700; color:#f0a500; }
+  .total-item .lbl { font-size:9px; color:#8899bb; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>💎 CRYSTAL INTELLIGENCE — <span>MASTER INDEX</span></h1>
+    <div class="sub">All deliverables · Zero-touch links · Updated December 16, 2026</div>
+  </div>
+  <div class="badge">CONFIDENTIAL</div>
+</div>
+
+<div class="total-bar">
+  <div class="total-item"><div class="val">$4.0M+</div><div class="lbl">NX Contracts Found</div></div>
+  <div class="total-item"><div class="val">10</div><div class="lbl">Entities Mapped</div></div>
+  <div class="total-item"><div class="val">22</div><div class="lbl">E-Rate Districts</div></div>
+  <div class="total-item"><div class="val">$67K+</div><div class="lbl">E-Rate Denied</div></div>
+  <div class="total-item"><div class="val">1</div><div class="lbl">Active Lawsuit (2026-CB)</div></div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="searchBox" placeholder="Search deliverables..." oninput="filterCards()">
+</div>
+
+<div id="allSections">
+
+<!-- NERDS XPRESS INTEL -->
+<div class="section">
+  <div class="section-title">🔍 Nerds Xpress / Dustin Barlow Intelligence</div>
+  <div class="cards">
+
+    <div class="card" data-tags="nerds xpress barlow mind map network entity">
+      <div class="card-top">
+        <div class="card-icon">🕸️</div>
+        <div>
+          <div class="card-title">Entity Mind Map — Interactive Network Graph</div>
+          <div class="card-meta">Barlow_NerdsXpress_MindMap(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Click-to-explore network graph. All 10 entities, 4 key people, $4M+ contracts, litigation node. Color-coded by type. Click any node for detail + source link.</div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_mindmap.html" target="_blank">🌐 Open Mind Map</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/17Jswiu0b6lA8RKaSpHSWZe0UC01cUvBo/view" target="_blank">📁 Drive (source)</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="nerds xpress barlow search tracker criteria research">
+      <div class="card-top">
+        <div class="card-icon">📋</div>
+        <div>
+          <div class="card-title">Master Search Criteria Tracker</div>
+          <div class="card-meta">Barlow_NerdsXpress_SearchTracker(2026-12-16) &nbsp;<span class="tag tag-live">LIVE</span> <span class="tag tag-new">NEW</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Every database searched, every entity searched, every result. Filter by status (Done / Partial / Pending / Blocked) and category. Add new criteria as research expands.</div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_search_tracker.html" target="_blank">🌐 Open Tracker</a>
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1jCn0jAl160g86_IBbNXwniQicitc8U_j/view" target="_blank">📁 Drive (source)</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="nerds xpress barlow profile word doc business">
+      <div class="card-top">
+        <div class="card-icon">📄</div>
+        <div>
+          <div class="card-title">Business Profile — Master Word Document</div>
+          <div class="card-meta">Business_Profile_NerdsXpress_DustinBarlow(2026-12-16).docx &nbsp;<span class="tag tag-drive">DRIVE</span> <span class="tag tag-new">NEW</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Complete profile: all 10 entities, all contracts (City of Detroit $2.4M, DPSCD $145K+, E-Rate $1.6M), 4 people, E-Rate denial root-cause analysis, 8 red flags, litigation context, source log.</div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1fk-sIHc9OWD3QEa2o5DaVFTeW4Oz7cdN/view" target="_blank">📄 Open in Drive</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="nerds xpress barlow corsa expanded profile word">
+      <div class="card-top">
+        <div class="card-icon">📄</div>
+        <div>
+          <div class="card-title">Business Profile — Expanded v1 (Dec 15)</div>
+          <div class="card-meta">Business_Profile_DustinBarlow_CorsaExecutive_EXPANDED(2026-12-16).docx &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Earlier expanded profile. Superseded by Master Word Doc above but preserved as reference. Contains original entity map and litigation framing.</div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/file/d/1iedmJBAOIF3SIzZJI4EFEDjvXPlpvPbu/view" target="_blank">📄 Open in Drive</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ACE PORTAL -->
+<div class="section">
+  <div class="section-title">🏫 ACE Program — UPrep Student Portal</div>
+  <div class="cards">
+
+    <div class="card" data-tags="ace portal uprep student live">
+      <div class="card-top">
+        <div class="card-icon">🌐</div>
+        <div>
+          <div class="card-title">ACE Student Portal — Live</div>
+          <div class="card-meta">ace-uprep-portal/index.html &nbsp;<span class="tag tag-live">LIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Live student-facing portal. Stats: $49K Avg Detroit IT Salary, 90% Target Pass Rate, Hands-On Lab Projects. Apply button, program overview.</div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/" target="_blank">🌐 Open Portal</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="ace flyer web print uprep">
+      <div class="card-top">
+        <div class="card-icon">📢</div>
+        <div>
+          <div class="card-title">ACE Flyers — Web + Print Versions</div>
+          <div class="card-meta">flyer.html / flyer-print.html &nbsp;<span class="tag tag-live">LIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Web flyer (share link) and print flyer (letter-size, print-ready). Both deployed to GitHub Pages.</div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer.html" target="_blank">🌐 Web Flyer</a>
+        <a class="link-btn btn-green" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer-print.html" target="_blank">🖨️ Print Flyer</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="ace proposal clean v5 word doc">
+      <div class="card-top">
+        <div class="card-icon">📄</div>
+        <div>
+          <div class="card-title">ACE Clean Proposal — v5 (Canonical)</div>
+          <div class="card-meta">ACE_Clean_v5(2026-10-07).docx &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Working copy for continued editing with Cliff. This is the canonical version for DJ Cherif presentation once college partner is confirmed.</div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Working Directory</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TS SYSTEMS -->
+<div class="section">
+  <div class="section-title">📡 TS Systems — Cisco E-Rate Bid</div>
+  <div class="cards">
+
+    <div class="card" data-tags="ts systems cisco erate pdf upload combined">
+      <div class="card-top">
+        <div class="card-icon">📑</div>
+        <div>
+          <div class="card-title">Combined Cisco Upload PDF</div>
+          <div class="card-meta">TSSystems_CombinedUpload_BusinessPlan_and_Quote(2026-12-15).pdf &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">Business Plan (Section 4C) + ScanSource Quote #01050121 merged. Upload to Cisco CCM-606818 by 11:29 AM EST Dec 16, 2026.</div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1nNtm8EmUgFheYLMzr5VwAdyuxu6dwWex" target="_blank">📁 TS Systems Folder</a>
+        <a class="link-btn btn-gold" href="https://customerservice.cloudapps.cisco.com/?woid=Q0lTQ08tQ1BFLUNTLVdPUkstR04rQ0NNLTYwNjgxOA==" target="_blank">🔗 Cisco Case Portal</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONTACT PROFILES -->
+<div class="section">
+  <div class="section-title">👤 Contact Profiles — All People</div>
+  <div class="cards">
+
+    <div class="card" data-tags="contact profiles folder drive all people">
+      <div class="card-top">
+        <div class="card-icon">📁</div>
+        <div>
+          <div class="card-title">All Contact & Business Profiles</div>
+          <div class="card-meta">Contact Profiles - Crystal [2026-11-09] &nbsp;<span class="tag tag-drive">DRIVE</span></div>
+        </div>
+      </div>
+      <div class="card-desc">All profile docs: Asia Boyd, Judge Evans, Kimberly Mitchell-Love, Eddie Washington, Alexandria Barnes, Sara Easter, Joshua Ashford, Dustin Barlow, Kevin Brender, and more.</div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1gXj5VFzDmYfoKxGjh0gM4n_kq2hmJmWh" target="_blank">📁 Open Profiles Folder</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- QUICK LINKS -->
+<div class="section">
+  <div class="section-title">⚡ Quick Reference Links</div>
+  <div class="cards">
+
+    <div class="card" data-tags="drive working directory main folder">
+      <div class="card-top"><div class="card-icon">📂</div>
+        <div><div class="card-title">__WORKING DIRECTORY (Main Drive Folder)</div><div class="card-meta">Derrick's Google Drive root</div></div>
+      </div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Open</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="derrick office agent folder drive">
+      <div class="card-top"><div class="card-icon">📂</div>
+        <div><div class="card-title">__AGENT FOLDER (Crystal Convention Files)</div><div class="card-meta">Derrick's Drive — agent infrastructure</div></div>
+      </div>
+      <div class="card-links">
+        <a class="link-btn btn-blue" href="https://drive.google.com/drive/folders/1o-9W7YiBcebJOCktbCfcaGPW7-1N4d_i" target="_blank">📁 Open</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="dpscd procurement contracts nerds express">
+      <div class="card-top"><div class="card-icon">🔎</div>
+        <div><div class="card-title">DPSCD Procurement Contracts (Live Page)</div><div class="card-meta">detroitk12.org — search "Nerds"</div></div>
+      </div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://www.detroitk12.org/about-dpscd/transparency-reports/procurement-contracts" target="_blank">🌐 Open</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="nerds xpress erate spin usac erateconnect">
+      <div class="card-top"><div class="card-icon">🔎</div>
+        <div><div class="card-title">Nerds Xpress E-Rate Profile (SPIN 143052558)</div><div class="card-meta">erateconnect.com — $1.6M committed</div></div>
+      </div>
+      <div class="card-links">
+        <a class="link-btn btn-green" href="https://erateconnect.com/directory/providers/nerds-xpress-llc-143052558" target="_blank">🌐 Open</a>
+      </div>
+    </div>
+
+    <div class="card" data-tags="cisco case ccm portal upload">
+      <div class="card-top"><div class="card-icon">🔗</div>
+        <div><div class="card-title">Cisco Case CCM-606818 Portal</div><div class="card-meta">DEADLINE: Dec 16, 11:29 AM EST</div></div>
+      </div>
+      <div class="card-links">
+        <a class="link-btn btn-gold" href="https://customerservice.cloudapps.cisco.com/?woid=Q0lTQ08tQ1BFLUNTLVdPUkstR04rQ0NNLTYwNjgxOA==" target="_blank">🔗 Open Cisco Case</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end allSections -->
+
+<div class="footer">
+  Crystal Intelligence Division &nbsp;|&nbsp; sterlingbrooksew@gmail.com &nbsp;|&nbsp; All links open in new tab &nbsp;|&nbsp; Confidential — Do Not Distribute
+</div>
+
+<script>
+function filterCards() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('.card').forEach(c => {
+    const text = (c.dataset.tags + ' ' + c.textContent).toLowerCase();
+    c.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
