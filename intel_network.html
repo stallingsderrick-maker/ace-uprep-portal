@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Intelligence Network — Master Map</title>
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#0a1020; font-family:'Segoe UI',Arial,sans-serif; color:#e0e8ff; height:100vh; overflow:hidden; }
+
+.app { display:flex; flex-direction:column; height:100vh; }
+
+/* HEADER */
+.header { background:#0d1630; border-bottom:2px solid #1e3060; padding:10px 18px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; gap:12px; flex-wrap:wrap; }
+.header h1 { font-size:15px; font-weight:800; color:#ffd040; letter-spacing:0.5px; }
+.header .sub { font-size:9px; color:#3a5a88; margin-top:1px; }
+
+/* FILTERS */
+.filter-bar { display:flex; gap:6px; flex-wrap:wrap; }
+.fbtn { padding:5px 12px; border-radius:4px; border:1px solid #2a4a88; background:#0d1630; color:#8aaae0; font-size:10px; font-weight:700; cursor:pointer; transition:all 0.15s; }
+.fbtn:hover { border-color:#2a7cff; color:#fff; }
+.fbtn.active { background:#2a7cff; border-color:#2a7cff; color:#fff; }
+.fbtn.f-adv  { border-color:#8a1a00; color:#ff8070; }
+.fbtn.f-adv.active  { background:#8a1a00; border-color:#cc2200; color:#fff; }
+.fbtn.f-dpscd { border-color:#1a4a7a; color:#70a0f0; }
+.fbtn.f-dpscd.active { background:#1a4a7a; color:#fff; }
+.fbtn.f-uprep { border-color:#5a1a7a; color:#c090f0; }
+.fbtn.f-uprep.active { background:#5a1a7a; color:#fff; }
+.fbtn.f-contact { border-color:#7a4a00; color:#ffa040; }
+.fbtn.f-contact.active { background:#7a4a00; color:#fff; }
+.fbtn.f-gov { border-color:#0a4a4a; color:#50c0c0; }
+.fbtn.f-gov.active { background:#0a4a4a; color:#fff; }
+
+/* LEGEND */
+.legend { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+.leg-item { display:flex; align-items:center; gap:5px; font-size:9px; color:#5a7aaa; }
+.leg-shape { display:inline-block; }
+
+/* MAIN AREA */
+.body { display:flex; flex:1; overflow:hidden; }
+#network { flex:1; background:#0a1020; }
+
+/* DETAIL PANEL */
+.panel { width:0; min-width:0; background:#0d1630; border-left:1px solid #1e3060; overflow:hidden; transition:width 0.25s, min-width 0.25s; display:flex; flex-direction:column; }
+.panel.open { width:320px; min-width:320px; }
+.panel-inner { padding:16px; overflow-y:auto; height:100%; }
+.panel-inner::-webkit-scrollbar { width:4px; }
+.panel-inner::-webkit-scrollbar-thumb { background:#1e3060; border-radius:2px; }
+.panel-close { position:absolute; top:8px; right:8px; background:#1e3060; border:none; color:#8aaae0; cursor:pointer; border-radius:3px; padding:3px 7px; font-size:11px; }
+
+.p-badge { display:inline-block; padding:3px 8px; border-radius:3px; font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+.pb-adversary { background:#8a1a00; color:#ffb090; }
+.pb-dpscd     { background:#1a3a7a; color:#90b8ff; }
+.pb-uprep     { background:#5a1a7a; color:#d0a0ff; }
+.pb-contact   { background:#7a4a00; color:#ffc080; }
+.pb-government{ background:#0a3a3a; color:#80e0e0; }
+.pb-watchdog  { background:#1a4a1a; color:#90d090; }
+.pb-partner   { background:#1a4a1a; color:#90d090; }
+.pb-legal     { background:#6a0a0a; color:#ff9090; }
+.pb-unknown   { background:#2a3a4a; color:#a0b0c0; }
+
+.p-name { font-size:16px; font-weight:800; color:#e0e8ff; line-height:1.3; margin-bottom:3px; }
+.p-title { font-size:11px; color:#5a7aaa; margin-bottom:12px; }
+.p-section { font-size:9px; text-transform:uppercase; letter-spacing:1px; color:#3a5a88; font-weight:800; margin:10px 0 5px; }
+.p-fact { display:flex; gap:6px; font-size:11px; color:#8aaae0; margin-bottom:4px; line-height:1.5; align-items:flex-start; }
+.p-fact::before { content:"•"; color:#2a7cff; flex-shrink:0; }
+.p-strategy { background:#0a1830; border-left:3px solid #ffd040; padding:9px 11px; border-radius:0 4px 4px 0; font-size:11px; color:#ffd080; line-height:1.6; margin:8px 0; }
+.p-warn { background:#1a0a00; border-left:3px solid #cc2200; padding:9px 11px; border-radius:0 4px 4px 0; font-size:11px; color:#ff9070; line-height:1.6; margin:8px 0; }
+
+.research-bar { margin:8px 0; }
+.rb-label { font-size:9px; color:#3a5a88; margin-bottom:4px; }
+.rb-track { background:#0a1020; border-radius:3px; height:6px; }
+.rb-fill { height:6px; border-radius:3px; background:linear-gradient(90deg,#1e3a7a,#2a7cff); }
+
+.p-contracts { display:flex; flex-wrap:wrap; gap:4px; margin:5px 0; }
+.p-contract-tag { background:#0a1830; border:1px solid #1e3060; color:#2a7cff; font-size:9px; padding:2px 6px; border-radius:3px; }
+
+.p-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid #1e3060; }
+.pa-btn { padding:6px 12px; border-radius:4px; border:none; cursor:pointer; font-size:10px; font-weight:700; text-decoration:none; display:inline-block; }
+.pa-search { background:#2a7cff; color:#fff; }
+.pa-db { background:#1e3060; color:#8aaae0; }
+.pa-add { background:#1a4a1a; color:#90d090; }
+
+/* STATUS BAR */
+.statusbar { background:#060e1a; border-top:1px solid #1e3060; padding:5px 18px; font-size:9px; color:#3a5a88; display:flex; gap:20px; flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div>
+    <div class="header h1" style="font-size:15px;font-weight:800;color:#ffd040;">💎 CRYSTAL INTELLIGENCE NETWORK</div>
+    <div style="font-size:9px;color:#3a5a88;margin-top:1px;">Click any node for profile + strategy · Filter by category · All subjects pre-loaded</div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="fbtn active" onclick="filterGroup('all')">🌐 All</button>
+    <button class="fbtn f-adv" onclick="filterGroup('adversary')">🔴 Adversary</button>
+    <button class="fbtn f-dpscd" onclick="filterGroup('dpscd')">🏛️ DPSCD</button>
+    <button class="fbtn f-gov" onclick="filterGroup('government')">🏢 Government</button>
+    <button class="fbtn f-uprep" onclick="filterGroup('uprep')">🏫 UPrep/Internal</button>
+    <button class="fbtn f-contact" onclick="filterGroup('contact')">🤝 Contacts</button>
+    <button class="fbtn" onclick="filterGroup('legal')">⚖️ Legal/Risk</button>
+    <button class="fbtn" onclick="resetLayout()" style="margin-left:8px;">↺ Reset</button>
+    <a class="fbtn" href="command_center.html" style="text-decoration:none;">← Dashboard</a>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item"><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#2a7cff"/></svg> Person</div>
+    <div class="leg-item"><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" fill="#cc6600"/></svg> Business</div>
+    <div class="leg-item"><svg width="14" height="12"><polygon points="7,1 13,11 1,11" fill="#0a8080"/></svg> Gov Entity</div>
+    <div class="leg-item"><svg width="14" height="12"><polygon points="7,11 13,1 1,1" fill="#cc2200"/></svg> Legal Risk</div>
+    <div class="leg-item" style="margin-left:8px;">
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#cc2200;"></span> Adversary &nbsp;
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1e3a7a;"></span> DPSCD &nbsp;
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#5a1a7a;"></span> UPrep &nbsp;
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a6633;"></span> Partner &nbsp;
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#cc6600;"></span> Contact
+    </div>
+  </div>
+</div>
+
+<div class="body">
+  <div id="network"></div>
+
+  <div class="panel" id="detailPanel">
+    <div class="panel-inner" id="panelContent">
+      <div style="text-align:center;padding:40px 0;color:#3a5a88;font-size:12px;">Click any node to see the full profile and strategic analysis.</div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <span id="statusMsg">Loading intelligence network...</span>
+  <span>Nodes: <strong id="nodeCount">0</strong></span>
+  <span>Connections: <strong id="edgeCount">0</strong></span>
+  <span>Active Filter: <strong id="activeFilter">All</strong></span>
+  <span style="margin-left:auto;">Crystal Intelligence Division · Dec 2026 · CONFIDENTIAL</span>
+</div>
+</div>
+
+<script>
+// =========================================================
+// SUBJECTS DATABASE — All known persons, businesses, entities
+// =========================================================
+const SUBJECTS = [
+
+  // ===== ADVERSARY NETWORK =====
+  { id:'barlow', label:'Dustin Barlow', type:'person', group:'adversary',
+    title:'CEO / Founder — Nerds Express Inc., Nerds Xpress LLC',
+    location:'23501 Coventry Woods Ln, Southfield MI 48034',
+    facts:[
+      'Controls 10 entities across Michigan + Florida',
+      'DPSCD FY26 total: ~$16.8M (led by $15.3M device contract)',
+      'City of Detroit contracts: $2.4M+ (2020–2028)',
+      'E-Rate SPIN 143052558: 22 MI districts, $67K+ denied',
+      'Defendant: 2026-CB lawsuit (Wayne/Oakland County)',
+      'Oakland County Elite 40 Under 40 (2020)',
+      'DOB ~1986 · LinkedIn: dustinbarlow',
+    ],
+    strategy:'PRIMARY TARGET. Money owed across several contracts. Active lawsuit. Full entity network mapped. Recommend: document all outstanding invoices, preserve evidence of work performed vs. scope.',
+    warn:null, research:85,
+    contracts:['26-0317 $320K','26-0322 $302K','26-0350 $15.3M','26-0352 $230K','26-0313 $311K','26-0234 $324K'],
+    x:-200, y:150 },
+
+  { id:'nxllc', label:'Nerds Xpress LLC', type:'business', group:'adversary',
+    title:'Michigan LLC — ID 801610661 · ACTIVE',
+    facts:['12680 Westwood St, Detroit MI 48223 (residential-type address)','E-Rate SPIN 143052558 — 22 Michigan school districts','$1.6M E-Rate committed; $67K+ denied FY2024-2026','Sole-bid red flag: Sept 2023 (1 of 30 invited)'],
+    strategy:'The E-Rate entity. Separate from Nerds Express Inc. which holds DPSCD contracts.',
+    research:80, x:-360, y:50 },
+
+  { id:'nxinc', label:'Nerds Express Inc.', type:'business', group:'adversary',
+    title:'Michigan Corp — DPSCD Vendor · ACTIVE',
+    facts:['25240 Lahser Rd Ste 2, Southfield MI 48033 (and 440 Burroughs St Ste 607, Detroit)','All DPSCD contracts signed under this entity name (not the LLC)','Signed by Dustin Barlow, CEO on every DPSCD contract','No federal registration found on SAM.gov'],
+    strategy:'The DPSCD contracting entity. Distinct from NX LLC which holds E-Rate. This separation may be intentional.',
+    research:80, x:-150, y:280 },
+
+  { id:'corsa', label:'Corsa Executive Holdings LLC', type:'business', group:'legal',
+    title:'Michigan LLC — ID 802238443 · DEFENDANT',
+    facts:['Filed same day as D&C (Sept 21, 2018)','Zero public contracts, zero web presence','Same address as Nerds Xpress','Defendant in 2026-CB lawsuit','Likely money-receiving shell entity'],
+    strategy:'CRITICAL. If NX paid money to Corsa from public contracts, that is the financial flow evidence for veil-piercing.',
+    warn:'Shell entity — same-day filing with D&C, zero activity, lawsuit defendant',
+    research:60, x:-400, y:230 },
+
+  { id:'dnc', label:'D&C Executive Exports LLC', type:'business', group:'adversary',
+    title:'Michigan LLC — ID 802238544 · ACTIVE',
+    facts:['Filed same day as Corsa (Sept 21, 2018)','Zero known clients or activity','Same address as other Barlow entities'],
+    strategy:'Unknown purpose. Zero activity found. May be holding entity or backup structure.',
+    research:30, x:-400, y:350 },
+
+  { id:'nxgroup', label:'Nerds Xpress Group LLC', type:'business', group:'adversary',
+    title:'Michigan LLC — ID 802798386 · ACTIVE',
+    facts:['12680 Westwood St, Detroit MI 48223','Distinct from Nerds Xpress LLC','Exact role/purpose unclear'],
+    research:30, x:-300, y:380 },
+
+  { id:'securetech', label:'SecureTech Enterprises LLC', type:'business', group:'adversary',
+    title:'Florida LLC — ID L22000108614',
+    facts:['Dustin Barlow listed as Manager','Filed 2022 in Florida','No known Florida contracts found'],
+    research:40, x:-150, y:420 },
+
+  { id:'ffgnx', label:'FFGNX Collaborative LLC', type:'business', group:'adversary',
+    title:'Florida LLC — ID L22000307133 · Miami FL',
+    facts:['Formal JV entity: Fact Finders Group + Nerds Xpress','SBA 8(a), MBE, DBE certifications','Dustin Barlow (VP of IT) + Kenneth Webb Sr.'],
+    research:60, x:-500, y:300 },
+
+  { id:'lci', label:'Learning Consultants Inc (LCI)', type:'business', group:'adversary',
+    title:'DPSCD Vendor — FY26 Total ~$1.3M',
+    facts:['Follows NX at same schools (NX installs May → LCI adds July)','Pattern at: CMA, PRMX, Cody, Pershing','Mike Pacioni bridges NX → LCI','Pacioni family (father + brother) may be involved'],
+    strategy:'The NX → LCI hand-off pattern at 4 schools is worth $1.2M+. Research Mike Pacioni and the Pacioni family connections.',
+    research:40, x:-350, y:450 },
+
+  { id:'pacioni', label:'Mike Pacioni', type:'person', group:'adversary',
+    title:'VP, Nerds Xpress → Bridge to LCI',
+    facts:['VP at Nerds Xpress','Connects NX to Learning Consultants Inc (LCI)','Both NX and LCI connected through Pacioni family (father + brother names unknown)'],
+    strategy:'KEY. The NX-to-LCI hand-off at 4 DPSCD schools runs through him. Research his background, the Pacioni family, and LCI ownership.',
+    warn:'Family members (father + brother) also potentially involved — not yet identified',
+    research:30, x:-500, y:400 },
+
+  // ===== KNOWN CONNECTIONS / JV PARTNERS =====
+  { id:'webb', label:'Kenneth Webb Sr.', type:'person', group:'contact',
+    title:'CEO / Founder — Fact Finders Group Inc.',
+    facts:['32-year Chicago PD veteran','SBA 8(a) certified, VOSB, MBE','Co-founded FFGNX Collaborative LLC with Barlow','Based in Matteson, IL'],
+    research:60, x:-550, y:200 },
+
+  { id:'ffg', label:'Fact Finders Group Inc.', type:'business', group:'contact',
+    title:'Illinois Corp — Government Investigative Services',
+    facts:['Founded by Kenneth Webb Sr.','SBA 8(a), VOSB, MBE certifications','Federal and local government contracts (amounts TBD)'],
+    research:40, x:-620, y:300 },
+
+  { id:'ejelonu', label:'Eze Ejelonu', type:'person', group:'contact',
+    title:'President — Best Network Design LLC',
+    facts:['MSU BA, CMU MBA','DBE/MBE certified','Teamed with Nerds Xpress on Gordie Howe International Bridge FMP'],
+    research:50, x:-500, y:0 },
+
+  { id:'trysker', label:'Arik Trysker', type:'person', group:'contact',
+    title:'Owner — Best Network Design LLC · Canton MI',
+    facts:['Owner of Best Network Design (Ejelonu is President)','Also owns Spa Revolution LLC (Florida)','Relationship with Ejelonu unclear'],
+    research:40, x:-600, y:60 },
+
+  { id:'bnd', label:'Best Network Design LLC', type:'business', group:'contact',
+    title:'Michigan DBE/MBE — IT Infrastructure',
+    facts:['Teamed with Nerds Xpress on Gordie Howe Bridge FY2023-2024','DBE, MBE certified','Owners: Trysker (owner) + Ejelonu (president)'],
+    research:50, x:-560, y:120 },
+
+  // ===== DPSCD INSIDERS =====
+  { id:'vitti', label:'Dr. Nikolai Vitti', type:'person', group:'dpscd',
+    title:'Superintendent — DPSCD',
+    facts:['B.A./M.A. Wake Forest; M.Ed./Ed.D. Harvard','At DPSCD since 2017 (from Duval County FL)','Personally signed 26-0317 and 26-0322 on 5/14/26','Still active as Superintendent as of July 2026'],
+    strategy:'The top executive. His signature is on the security contracts. Did he know about the internal security team overlap? Who briefed him on NX?',
+    research:70, x:50, y:-100 },
+
+  { id:'hilliard', label:'Joseph Hilliard', type:'person', group:'dpscd',
+    title:'Exec. Director — Technology Infrastructure, DPSCD',
+    facts:['3011 West Grand Blvd, Detroit MI 48202','Appears on EVERY NX and tech/security contract as IT contact','Oversees Physical Security team (Tagai, Woznak, Gibson)','Also on: Sound Planning, People Driven Technology, Merit Network contracts'],
+    strategy:'THE KEY INSIDER. Single point of recommendation for all IT vendor awards. Manages his own security engineers while approving NX security contracts. Investigate relationship with Barlow.',
+    warn:'One person controlling all IT and security vendor recommendations = concentration of authority risk',
+    research:65, x:150, y:-150 },
+
+  { id:'fair', label:'Ernest Fair', type:'person', group:'dpscd',
+    title:'Exec. Director — Procurement, DPSCD',
+    facts:['Reports to Jeremy Vidito (CFO)','Real boss of all DPSCD bid/award processes','Manages Parham, May, Lawrence (Project Managers)','Likely authorized $15.3M cooperative without Vitti signature'],
+    strategy:'The procurement decision-maker. His office ran every NX bid. If the $15.3M cooperative was authorized below Vitti, it ends at Fair.',
+    research:50, x:200, y:-50 },
+
+  { id:'kakooza', label:'Bernadette Kakooza', type:'person', group:'watchdog',
+    title:'Inspector General — DPSCD (Independent)',
+    facts:['Reports to Board of Education — NOT to Vitti','Has forensic auditors: Boggs, Wilson','Has special investigators: Brown, Jones','Compliance Officer: Kelli Williams'],
+    strategy:'OPPORTUNITY. Independent of the Vitti/Hilliard chain. A formal OIG referral with documented evidence of bid manipulation/sole-source abuse bypasses the administration entirely. The right lever if you have solid evidence.',
+    research:50, x:300, y:-200 },
+
+  { id:'tagai', label:'Tyler Tagai', type:'person', group:'dpscd',
+    title:'Physical Security Engineer — DPSCD (Internal)',
+    facts:['Reports directly to Joseph Hilliard','Team: Tagai + Robert Woznak + George Gibson','DPSCD in-house physical security engineering team','Same type of work NX billed $1.2M+ for'],
+    strategy:'KEY WITNESS POTENTIAL. If NX billed for work Tagai\'s team actually did, he would know. The overlap between internal capability and NX contracts is the core red flag.',
+    warn:'DPSCD paid NX $1.2M+ for security installs with ZERO subcontractors listed — while employing their own security engineers',
+    research:40, x:100, y:-250 },
+
+  { id:'jackson', label:'Machion Jackson', type:'person', group:'dpscd',
+    title:'Deputy Superintendent — Operations, DPSCD',
+    facts:['Cabinet level, reports to Vitti','Named as "Exec Dir of Procurement\'s Technical Rep" on NX contracts','Oversees IT (Cummings/Hilliard), Facilities, Capital Projects','Key approver before contracts reach Vitti'],
+    research:45, x:200, y:-200 },
+
+  // ===== GOVERNMENT ENTITIES =====
+  { id:'dpscd', label:'DPSCD', type:'government', group:'government',
+    title:'Detroit Public Schools Community District',
+    facts:['~50,000 students, 100 schools','Superintendent: Dr. Nikolai Vitti','Confirmed NX FY26 contracts: ~$16.8M','Confirmed LCI FY26 contracts: ~$1.3M','Official procurement: detroitk12.org','Cloudflare blocks direct fetch — use browser'],
+    strategy:'Primary contract source for NX. Full FY25/FY24 contract history still unconfirmed — page was truncated.',
+    research:70, x:50, y:-300 },
+
+  { id:'detroit', label:'City of Detroit', type:'government', group:'government',
+    title:'City of Detroit — Municipal Government',
+    facts:['NX City contracts: $2.4M+ confirmed (2020–2028)','Sole-bid red flag: Sept 2023 (1 of 30 invited)','Open data: data.detroitmi.gov'],
+    research:60, x:-100, y:-350 },
+
+  { id:'gordiehowe', label:'Gordie Howe Bridge (MIHC)', type:'government', group:'government',
+    title:'Michigan-Indiana-Ohio-Canada Bridge Authority',
+    facts:['Opened July 27, 2026','NX + BND teamed on FY2023-2024 FMP security work','Contract amounts TBD'],
+    research:40, x:-200, y:-350 },
+
+  // ===== UPREP / INTERNAL NETWORK =====
+  { id:'uprep', label:'University Preparatory Academy', type:'government', group:'uprep',
+    title:'UPrep — 10-campus Detroit Charter Network, ~5,000 students',
+    facts:['Two 501(c)(3)s: PSAD (EIN 20-3008879) + Detroit 90/90 (EIN 45-4722161)','E-Rate bid pending: $811K+ Category 2','10 campuses across Detroit'],
+    research:70, x:450, y:-250 },
+
+  { id:'cherif', label:"Djeneba 'DJ' Cherif", type:'person', group:'uprep',
+    title:'Permanent CEO & Superintendent — UPrep (since May 2026)',
+    facts:['THE decision-maker at UPrep','Appointed permanent CEO/Supt May 2026','ACE program pitch goes through her'],
+    strategy:'Primary target for ACE program pitch. Do NOT approach until partner college is confirmed.',
+    research:50, x:550, y:-300 },
+
+  { id:'cleary', label:'John Cleary', type:'person', group:'uprep',
+    title:'Interim CEO UPrep / VP Thompson Foundation (PRIMARY)',
+    facts:['Thompson Foundation VP — $401K/year (his primary job)','Thompson Foundation EIN 383452577, Plymouth MI','Has funded UPrep directly (financial dependency)','Named Authorized Officer AND Breach Response Contact on Beazley policy'],
+    strategy:'Entry point: Beazley cyber insurance renewal. He\'s both Authorized Officer and Breach Contact. Use renewal conversation to position Sterling/Derrick as the internal IT oversight layer.',
+    research:70, x:450, y:-150 },
+
+  { id:'brender', label:'Kevin Brender', type:'person', group:'uprep',
+    title:'Former Plante Moran Partner (27 yrs) / Thompson Foundation Trustee',
+    facts:['Plante Moran partner 1989-2016','Thompson Foundation trustee (unpaid)','Wayne State BBA Finance + Accounting','Sylvania OH','Met with John Cleary Dec 14, 4-4:50 PM'],
+    strategy:'Back-channel to Cleary. Fellow Thompson Foundation trustee. Likely facilitating Plante Moran introduction for IT outsourcing.',
+    warn:'IT outsourcing threat: site walks across all campuses underway. Brender likely the bridge to Plante Moran.',
+    research:65, x:600, y:-200 },
+
+  { id:'ts', label:'TS Systems Inc.', type:'business', group:'uprep',
+    title:'E-Rate Bidding Vehicle — Tara Wilson, President',
+    facts:['SPIN 143044156, EIN 26-0145118','ScanSource Account #1000015095','Cisco CCM-606818 reactivation case','ScanSource Quote #01050121: $618,705.17','Deal ID PP-FAST-150725-40173'],
+    strategy:'Cisco partner reactivation deadline was Dec 16. Confirm Tara uploaded combined PDF. Next: CCW Deal Registration (Competitive Displacement: Ubiquiti).',
+    research:80, x:600, y:-350 },
+
+  { id:'thompson', label:'Thompson Foundation', type:'government', group:'uprep',
+    title:'EIN 383452577 — Plymouth MI / GVSU Scholarships',
+    facts:['Funds GVSU scholarships','Has funded UPrep directly','Cleary VP + trustee; Brender trustee','Creates financial dependency loop with Cleary overseeing both'],
+    research:60, x:550, y:-100 },
+
+  // ===== CONTACTS / INTEL TARGETS =====
+  { id:'ashford', label:'Joshua Ashford', type:'person', group:'contact',
+    title:'Founder & CEO — WebDroid LLC / WebDroid Alliance',
+    facts:['WebDroid: esports LAN center on the Boulevard, Detroit','In business ~2 months (dependency risk)','NOT co-deliverer of ACE — too new','Potential ACE industry feeder partner'],
+    strategy:'Community partner feeder for ACE. Keep separate from ACE program delivery. Potential ACE industry partner once more established.',
+    research:60, x:500, y:200 },
+
+  { id:'easter', label:'Sara Easter', type:'person', group:'contact',
+    title:'Communications by Design / Easter Consulting Group',
+    facts:['K-12 edtech landscape expertise','Potential ACE external validator (not funder)','Not a program partner'],
+    research:55, x:600, y:150 },
+
+  { id:'washington', label:'Eddie Washington', type:'person', group:'contact',
+    title:'School Security Consulting (Physical/Law Enforcement)',
+    facts:['Background: physical/law enforcement security','NOT an ACE curriculum advisor (IT cybersecurity ≠ his background)','Correct role: school security consulting partner'],
+    research:50, x:650, y:250 },
+
+  { id:'boyd', label:'Asia Boyd', type:'person', group:'contact',
+    title:'Athletic Director — Renaissance High School, Detroit',
+    facts:['Target: partnership outreach for ACE program','Who hired her as AD not yet confirmed','Renaissance HS org chart/leadership not fully researched'],
+    research:40, x:700, y:150 },
+
+  { id:'helen_wsu', label:'Helen (Wayne State Univ.)', type:'person', group:'contact',
+    title:'Wayne State University — Last Name / Dept Unknown',
+    facts:['Last name not confirmed','Department not confirmed','Connection to UPrep/ASSET TBD'],
+    warn:'Cannot research further without last name or department',
+    research:5, x:700, y:50 },
+
+  { id:'etg', label:'ETG Group (West Bloomfield)', type:'business', group:'unknown',
+    title:'Company — West Bloomfield MI · Being Researched',
+    facts:['Research initiated Dec 17, 2026','Industry/services not yet confirmed','Relationship to investigation TBD'],
+    warn:'Fresh subject — run Universal Search Generator for full checklist',
+    research:5, x:400, y:400 },
+
+  // ===== LEGAL / RISK =====
+  { id:'draper', label:'John Draper II', type:'person', group:'legal',
+    title:'FEDERAL FELON — Wire Fraud (US v. Draper, EDMI 2:19-cr-20746)',
+    facts:['25 months federal prison','~$2M restitution ordered','Wire fraud conviction 2019-2021','Took $50K from Ivan (~May/June 2026)','NOT a licensed Michigan realtor'],
+    strategy:'DO NOT TIP OFF. Ivan must call FBI Detroit (313-965-2323) before any confrontation. Ivan needs to gather all texts, proof of transfer, any agreement first.',
+    warn:'ACTIVE FRAUD THREAT. Ivan has $50K at risk. FBI contact number provided. Do not alert Draper.',
+    research:85, x:150, y:400 },
+
+  { id:'lawsuit', label:'Lawsuit 2026-CB', type:'legal', group:'legal',
+    title:'Active Civil Litigation — Wayne/Oakland County Circuit Court',
+    facts:['4 defendants: Nerds Xpress LLC, Nerds Express Inc., Corsa Executive Holdings LLC, Dustin Barlow (individual)','Filed 2026, CB designation = commercial/business case','Party status (plaintiff vs discovered) not yet confirmed'],
+    warn:'Confirm party status. Plaintiff status = different legal strategy than third-party discovery.',
+    research:40, x:0, y:350 },
+
+  { id:'sole_bid', label:'Sept 2023 Sole-Bid', type:'legal', group:'legal',
+    title:'E-Rate Red Flag — 1 of 30 Invited Vendors Bid',
+    facts:['RFP opened June 16, 2023, closed July 14, 2023','30 suppliers invited','1 bid received: Nerds Express (40 points)','#1 cause of E-Rate denial nationally (40.5%) = competitive bidding violations','$67K+ denied FY2024-2026'],
+    strategy:'This sole-bid pattern is the core E-Rate compliance violation. File complaint with USAC at sl.universalservice.org. FCC Enforcement Bureau: fcc.gov.',
+    research:80, x:100, y:480 },
+];
+
+// =========================================================
+// EDGES (RELATIONSHIPS)
+// =========================================================
+const EDGES = [
+  // Barlow → his entities
+  { from:'barlow', to:'nxllc', label:'controls', color:'#cc2200' },
+  { from:'barlow', to:'nxinc', label:'CEO', color:'#cc2200' },
+  { from:'barlow', to:'corsa', label:'filed same day', color:'#8a1a00', dashes:true },
+  { from:'barlow', to:'dnc', label:'filed same day', color:'#8a1a00', dashes:true },
+  { from:'barlow', to:'nxgroup', label:'controls', color:'#cc2200' },
+  { from:'barlow', to:'securetech', label:'manager (FL)', color:'#cc2200' },
+  { from:'barlow', to:'ffgnx', label:'VP of IT', color:'#cc4400' },
+  { from:'barlow', to:'pacioni', label:'VP at NX', color:'#cc2200' },
+
+  // NX → lawsuit
+  { from:'nxllc', to:'lawsuit', label:'defendant', color:'#8a1a00' },
+  { from:'nxinc', to:'lawsuit', label:'defendant', color:'#8a1a00' },
+  { from:'corsa', to:'lawsuit', label:'defendant', color:'#8a1a00' },
+  { from:'barlow', to:'lawsuit', label:'defendant', color:'#8a1a00' },
+
+  // NX → E-Rate red flag
+  { from:'nxllc', to:'sole_bid', label:'sole bidder', color:'#cc4400' },
+
+  // Partnerships
+  { from:'webb', to:'ffgnx', label:'co-founder', color:'#cc6600' },
+  { from:'webb', to:'ffg', label:'CEO', color:'#cc6600' },
+  { from:'ffg', to:'ffgnx', label:'parent', color:'#cc6600' },
+  { from:'ejelonu', to:'bnd', label:'president', color:'#5577aa' },
+  { from:'trysker', to:'bnd', label:'owner', color:'#5577aa' },
+  { from:'bnd', to:'gordiehowe', label:'teaming', color:'#5577aa' },
+  { from:'nxinc', to:'gordiehowe', label:'teaming', color:'#cc4400' },
+  { from:'pacioni', to:'lci', label:'bridge', color:'#cc2200', dashes:true },
+  { from:'nxinc', to:'lci', label:'sequential pattern', color:'#cc4400', dashes:true },
+
+  // DPSCD insiders → contracts
+  { from:'hilliard', to:'nxinc', label:'IT contact on ALL contracts', color:'#1e3a7a', width:3 },
+  { from:'hilliard', to:'tagai', label:'manages', color:'#1e3a7a' },
+  { from:'vitti', to:'nxinc', label:'signed 5/14/26', color:'#2a5ccf' },
+  { from:'fair', to:'nxinc', label:'procurement', color:'#1e3a7a' },
+  { from:'jackson', to:'hilliard', label:'supervises', color:'#1e3a7a' },
+  { from:'jackson', to:'fair', label:'cabinet peer', color:'#1e3a7a' },
+  { from:'vitti', to:'dpscd', label:'superintendent', color:'#2a5ccf' },
+  { from:'hilliard', to:'dpscd', label:'IT executive', color:'#2a5ccf' },
+  { from:'kakooza', to:'dpscd', label:'inspector general', color:'#1a6633' },
+
+  // NX → DPSCD
+  { from:'nxinc', to:'dpscd', label:'$16.8M FY26', color:'#cc2200', width:4 },
+  { from:'lci', to:'dpscd', label:'$1.3M FY26', color:'#cc4400', width:2 },
+  { from:'nxinc', to:'detroit', label:'$2.4M+ 2020-28', color:'#cc4400', width:2 },
+
+  // UPrep network
+  { from:'cleary', to:'uprep', label:'interim CEO', color:'#5a1a7a' },
+  { from:'cherif', to:'uprep', label:'permanent CEO/Supt', color:'#5a1a7a', width:2 },
+  { from:'cleary', to:'thompson', label:'VP/Trustee ($401K)', color:'#5a1a7a' },
+  { from:'brender', to:'thompson', label:'trustee', color:'#5a1a7a' },
+  { from:'brender', to:'cleary', label:'fellow trustee', color:'#5a1a7a', dashes:true },
+  { from:'thompson', to:'uprep', label:'has funded directly', color:'#5a1a7a', dashes:true },
+  { from:'ts', to:'uprep', label:'E-Rate bid $811K+', color:'#1a6633' },
+
+  // Contacts
+  { from:'ashford', to:'uprep', label:'potential ACE feeder', color:'#cc6600', dashes:true },
+  { from:'boyd', to:'uprep', label:'partnership target', color:'#cc6600', dashes:true },
+
+  // Draper
+  { from:'draper', to:'lawsuit', label:'fraud pattern', color:'#6a0a0a', dashes:true },
+
+  // ETG
+  { from:'etg', to:'dpscd', label:'researching', color:'#444', dashes:true },
+];
+
+// =========================================================
+// VIS-NETWORK SETUP
+// =========================================================
+const shapeMap = { person:'circle', business:'box', government:'diamond', legal:'triangleDown', unknown:'dot' };
+const colorMap = {
+  adversary: { background:'#5a0a00', border:'#cc2200', hover:{background:'#7a1000', border:'#ff3300'}, highlight:{background:'#7a1000', border:'#ff3300'} },
+  dpscd:     { background:'#0a1a4a', border:'#1e3a7a', hover:{background:'#1a2a5a', border:'#2a7cff'}, highlight:{background:'#1a2a5a', border:'#2a7cff'} },
+  uprep:     { background:'#2a0a4a', border:'#5a1a7a', hover:{background:'#3a1a5a', border:'#8a4aaa'}, highlight:{background:'#3a1a5a', border:'#8a4aaa'} },
+  contact:   { background:'#3a1a00', border:'#8a4a00', hover:{background:'#4a2a00', border:'#cc7700'}, highlight:{background:'#4a2a00', border:'#cc7700'} },
+  government:{ background:'#002a2a', border:'#0a6060', hover:{background:'#003a3a', border:'#0a9090'}, highlight:{background:'#003a3a', border:'#0a9090'} },
+  watchdog:  { background:'#002a0a', border:'#1a6633', hover:{background:'#004a1a', border:'#2a9050'}, highlight:{background:'#004a1a', border:'#2a9050'} },
+  partner:   { background:'#002a0a', border:'#1a6633', hover:{background:'#003a1a'}, highlight:{background:'#003a1a'} },
+  legal:     { background:'#2a0000', border:'#6a0000', hover:{background:'#3a0000', border:'#aa0000'}, highlight:{background:'#3a0000', border:'#aa0000'} },
+  unknown:   { background:'#1a2030', border:'#3a4a60', hover:{background:'#2a3040'}, highlight:{background:'#2a3040'} },
+};
+
+function buildNodes(subjects) {
+  return subjects.map(s => ({
+    id: s.id,
+    label: s.label,
+    title: s.title || '',
+    shape: shapeMap[s.type] || 'dot',
+    color: colorMap[s.group] || colorMap.unknown,
+    font: { color:'#e0e8ff', size: s.type === 'person' ? 11 : 10, face:'Segoe UI' },
+    size: s.type === 'government' ? 22 : s.type === 'business' ? 18 : 15,
+    x: s.x ? s.x * 2.5 : undefined,
+    y: s.y ? s.y * 2.5 : undefined,
+    _data: s,
+  }));
+}
+
+function buildEdges(edges) {
+  return edges.map((e, i) => ({
+    id: i,
+    from: e.from,
+    to: e.to,
+    label: e.label || '',
+    color: { color: e.color || '#1e3060', hover: '#4a7cff', highlight: '#ffd040' },
+    width: e.width || 1,
+    dashes: e.dashes || false,
+    font: { size:8, color:'#3a5a88', align:'middle', strokeWidth:0 },
+    arrows: { to: { enabled:true, scaleFactor:0.4 } },
+    smooth: { type:'curvedCW', roundness:0.2 },
+  }));
+}
+
+const nodes = new vis.DataSet(buildNodes(SUBJECTS));
+const edges = new vis.DataSet(buildEdges(EDGES));
+
+const container = document.getElementById('network');
+const network = new vis.Network(container, { nodes, edges }, {
+  physics: {
+    enabled: true,
+    barnesHut: { gravitationalConstant:-8000, springLength:200, springConstant:0.03, damping:0.4, centralGravity:0.1 },
+    stabilization: { iterations:200, updateInterval:50 },
+  },
+  interaction: { hover:true, navigationButtons:false, zoomView:true, tooltipDelay:300 },
+  layout: { randomSeed:42 },
+});
+
+network.on('stabilizationProgress', (p) => {
+  document.getElementById('statusMsg').textContent = `Stabilizing layout... ${Math.round(p.iterations/p.total*100)}%`;
+});
+network.on('stabilizationIterationsDone', () => {
+  document.getElementById('statusMsg').textContent = 'Ready — click any node for profile + strategy';
+  document.getElementById('nodeCount').textContent = nodes.length;
+  document.getElementById('edgeCount').textContent = edges.length;
+  network.setOptions({ physics: { enabled:false } });
+});
+
+// =========================================================
+// CLICK HANDLER — DETAIL PANEL
+// =========================================================
+network.on('click', (params) => {
+  if (!params.nodes.length) return;
+  const nodeId = params.nodes[0];
+  const subject = SUBJECTS.find(s => s.id === nodeId);
+  if (!subject) return;
+
+  const badgeClass = 'pb-' + subject.group;
+  const badgeLabel = { adversary:'⚠ Adversary', dpscd:'🏛 DPSCD Insider', uprep:'🏫 UPrep Network', contact:'🤝 Contact', government:'🏢 Government', watchdog:'👁 Watchdog (Independent)', partner:'🤝 Partner', legal:'⚖ Legal / Risk', unknown:'❓ Under Research' }[subject.group] || subject.group;
+
+  const factsHtml = (subject.facts||[]).map(f => `<div class="p-fact">${f}</div>`).join('');
+  const contractsHtml = (subject.contracts||[]).length
+    ? `<div class="p-section">CONTRACTS</div><div class="p-contracts">${subject.contracts.map(c=>`<span class="p-contract-tag">${c}</span>`).join('')}</div>` : '';
+  const researchPct = subject.research || 0;
+  const warnHtml = subject.warn ? `<div class="p-warn">⚠ ${subject.warn}</div>` : '';
+  const strategyHtml = subject.strategy ? `<div class="p-section">STRATEGY</div><div class="p-strategy">🎯 ${subject.strategy}</div>` : '';
+
+  const searchUrl = `intel_search_generator.html?name=${encodeURIComponent(subject.label)}`;
+  const dbUrl = `research_databases.html?name=${encodeURIComponent(subject.label)}`;
+
+  document.getElementById('panelContent').innerHTML = `
+    <span class="p-badge ${badgeClass}">${badgeLabel}</span>
+    <div class="p-name">${subject.label}</div>
+    <div class="p-title">${subject.title || ''}</div>
+    ${warnHtml}
+    <div class="p-section">KEY FACTS</div>
+    ${factsHtml}
+    ${contractsHtml}
+    ${strategyHtml}
+    <div class="p-section">RESEARCH DEPTH</div>
+    <div class="research-bar">
+      <div class="rb-label">${researchPct}% complete</div>
+      <div class="rb-track"><div class="rb-fill" style="width:${researchPct}%"></div></div>
+    </div>
+    <div class="p-actions">
+      <a class="pa-btn pa-search" href="${searchUrl}" target="_blank">🔍 Full Search Checklist</a>
+      <a class="pa-btn pa-db" href="${dbUrl}" target="_blank">🗂 All Databases</a>
+      <button class="pa-btn pa-add" onclick="logFinding('${subject.id}')">➕ Log Finding</button>
+    </div>`;
+
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('statusMsg').textContent = `Viewing: ${subject.label} — ${subject.title || ''}`;
+});
+
+network.on('doubleClick', () => {
+  document.getElementById('detailPanel').classList.remove('open');
+});
+
+// =========================================================
+// FILTERS
+// =========================================================
+let currentFilter = 'all';
+function filterGroup(group) {
+  currentFilter = group;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('activeFilter').textContent = group.charAt(0).toUpperCase() + group.slice(1);
+
+  if (group === 'all') {
+    nodes.update(SUBJECTS.map(s => ({ id:s.id, hidden:false })));
+  } else {
+    nodes.update(SUBJECTS.map(s => ({ id:s.id, hidden: s.group !== group })));
+  }
+}
+
+function resetLayout() {
+  network.setOptions({ physics: { enabled:true } });
+  setTimeout(() => network.setOptions({ physics: { enabled:false } }), 3000);
+}
+
+// =========================================================
+// LOG FINDING (localStorage)
+// =========================================================
+function logFinding(subjectId) {
+  const finding = prompt(`Log a finding for "${subjectId}":\n(This will be saved in your browser)`);
+  if (!finding) return;
+  const key = 'intel_findings_' + subjectId;
+  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+  existing.push({ text: finding, date: new Date().toLocaleString() });
+  localStorage.setItem(key, JSON.stringify(existing));
+  alert('Finding saved. Crystal can process these findings when you share them.');
+}
+</script>
+</body>
+</html>
