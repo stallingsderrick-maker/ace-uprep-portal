@@ -297,8 +297,8 @@ function buildRows(name, company, state, city, type){
 
     // CONTRACTS
     ["contract","USASpending.gov — Federal Awards",[
-      [`https://www.usaspending.gov/search/?hash=eyJrZXl3b3JkcyI6WyIke2NQbHVzfSJdfQ==`, `USASpending federal awards search`],
-      [`https://www.usaspending.gov/recipient`, `USASpending recipient lookup`],
+      [`https://www.usaspending.gov/search/?filters=%7B%22recipient_search_text%22%3A%5B%22${enc(c||n)}%22%5D%7D`, `USASpending — "${c||n}"`],
+      [`https://www.usaspending.gov/recipient?keyword=${enc(c||n)}`, `USASpending Recipient Lookup — "${c||n}"`],
     ],"All federal contracts, grants, subcontracts. Amount, awarding agency, period of performance, place of performance.","crit"],
     ["contract","City of Detroit Contracts",[
       [`https://detroitmi.gov/departments/city-council/resources/city-council-action`, `Detroit City Council action items`],

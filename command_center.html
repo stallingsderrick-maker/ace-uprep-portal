@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Intelligence — Command Center</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; font-family:'Segoe UI',Arial,sans-serif; color:#1a2340; background:#0f1a35; }
+
+/* ---- LAYOUT ---- */
+.app { display:flex; height:100vh; }
+.sidebar { width:220px; min-width:220px; background:#0d1630; border-right:1px solid #1e3060; display:flex; flex-direction:column; overflow:hidden; }
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* ---- SIDEBAR ---- */
+.sidebar-logo { padding:16px 16px 10px; border-bottom:1px solid #1e3060; }
+.sidebar-logo .logo-title { font-size:15px; font-weight:800; color:#ffd040; letter-spacing:0.5px; }
+.sidebar-logo .logo-sub { font-size:9px; color:#5a7aaa; margin-top:2px; letter-spacing:0.5px; text-transform:uppercase; }
+.sidebar-logo .case-tag { margin-top:8px; background:#1e3060; border:1px solid #2a4a88; border-radius:4px; padding:5px 8px; font-size:10px; color:#9bb4e8; }
+.sidebar-logo .case-tag strong { color:#ffd040; display:block; font-size:11px; }
+
+.nav-section { padding:10px 10px 4px; font-size:9px; text-transform:uppercase; letter-spacing:1.5px; color:#3a5a88; font-weight:800; }
+.nav-item {
+  display:flex; align-items:center; gap:9px; padding:9px 14px;
+  cursor:pointer; border-radius:0; transition:background 0.15s;
+  font-size:12px; color:#8aaae0; text-decoration:none; border-left:3px solid transparent;
+}
+.nav-item:hover { background:#1a2a50; color:#c8d8f8; }
+.nav-item.active { background:#1e3060; color:#fff; border-left-color:#2a7cff; }
+.nav-item .nav-icon { font-size:15px; width:20px; text-align:center; flex-shrink:0; }
+.nav-item .nav-label { flex:1; font-weight:600; }
+.nav-item .nav-badge { background:#cc2200; color:#fff; font-size:8px; font-weight:800; padding:2px 5px; border-radius:3px; }
+.nav-item .nav-new { background:#1a6633; color:#fff; font-size:8px; font-weight:800; padding:2px 5px; border-radius:3px; }
+
+.sidebar-footer { margin-top:auto; padding:12px 14px; border-top:1px solid #1e3060; font-size:9px; color:#3a5a88; line-height:1.6; }
+
+/* ---- TOPBAR ---- */
+.topbar { background:#111f42; border-bottom:1px solid #1e3060; padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.topbar .page-title { font-size:14px; font-weight:800; color:#fff; }
+.topbar .page-sub { font-size:10px; color:#5a7aaa; margin-top:1px; }
+.stat-pills { display:flex; gap:10px; }
+.stat-pill { background:#1e3060; border:1px solid #2a4a88; border-radius:4px; padding:5px 10px; text-align:center; }
+.stat-pill .pv { font-size:14px; font-weight:800; color:#ffd040; }
+.stat-pill .pl { font-size:8px; color:#5a7aaa; text-transform:uppercase; letter-spacing:0.5px; }
+
+/* ---- CONTENT ---- */
+.content { flex:1; overflow-y:auto; background:#0f1a35; }
+
+/* ---- SECTIONS (shown/hidden) ---- */
+.section { display:none; padding:20px 24px; }
+.section.active { display:block; }
+
+/* ---- HOME ---- */
+.priority-box { background:#1a1000; border:1px solid #cc6600; border-left:4px solid #cc6600; border-radius:7px; padding:14px 18px; margin-bottom:20px; }
+.priority-box h3 { font-size:11px; font-weight:800; color:#ffa040; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.priority-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:8px; }
+.pi-num { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; flex-shrink:0; margin-top:1px; }
+.pi-crit { background:#cc2200; color:#fff; }
+.pi-high { background:#cc6600; color:#fff; }
+.pi-med { background:#1e3a7a; color:#fff; }
+.pi-text { font-size:11px; color:#e8c080; line-height:1.6; }
+.pi-text strong { color:#ffd040; }
+
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+
+/* ---- TOOL CARDS ---- */
+.tool-card {
+  background:#111f42; border:1px solid #1e3060; border-radius:8px;
+  overflow:hidden; transition:border-color 0.2s, transform 0.1s;
+  cursor:pointer; display:flex; flex-direction:column;
+}
+.tool-card:hover { border-color:#2a7cff; transform:translateY(-2px); }
+.tool-card-top { padding:14px 16px 10px; display:flex; gap:12px; align-items:flex-start; }
+.tool-icon { width:44px; height:44px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.tool-card-name { font-size:13px; font-weight:800; color:#e0e8ff; line-height:1.3; }
+.tool-card-category { font-size:9px; color:#5a7aaa; text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+.tool-card-body { padding:0 16px 14px; display:flex; flex-direction:column; gap:9px; flex:1; }
+.tool-desc { font-size:11px; color:#8aaae0; line-height:1.6; }
+.research-bar { background:#0d1630; border-radius:4px; padding:8px 10px; }
+.research-bar .rb-label { font-size:9px; color:#5a7aaa; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px; }
+.research-facts { display:flex; flex-direction:column; gap:3px; }
+.rf { font-size:10px; color:#9bb4e8; display:flex; align-items:flex-start; gap:5px; }
+.rf::before { content:"•"; color:#2a7cff; flex-shrink:0; }
+.depth-meter { display:flex; align-items:center; gap:8px; margin-top:4px; }
+.depth-label { font-size:9px; color:#5a7aaa; }
+.depth-dots { display:flex; gap:3px; }
+.depth-dot { width:8px; height:8px; border-radius:50%; background:#1e3060; }
+.depth-dot.filled { background:#2a7cff; }
+.depth-dot.full { background:#ffd040; }
+.tool-btns { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; padding-top:4px; }
+.tbtn { padding:6px 14px; border-radius:4px; border:none; cursor:pointer; font-size:11px; font-weight:700; text-decoration:none; display:inline-block; transition:opacity 0.15s; }
+.tbtn:hover { opacity:0.82; }
+.tbtn-launch { background:#2a7cff; color:#fff; }
+.tbtn-search { background:#1a6633; color:#fff; }
+.tbtn-drive { background:#1e3a7a; color:#fff; }
+.tbtn-secondary { background:#1e3060; color:#9bb4e8; }
+.status-tag { display:inline-block; padding:2px 7px; border-radius:3px; font-size:8px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; }
+.st-live { background:#1a6633; color:#90f0a0; }
+.st-new { background:#8a1a00; color:#ffb090; }
+.st-drive { background:#1e3a7a; color:#90b8ff; }
+
+/* ---- SECTION HEADER ---- */
+.section-header { margin-bottom:18px; }
+.section-header h2 { font-size:17px; font-weight:800; color:#e0e8ff; }
+.section-header p { font-size:11px; color:#5a7aaa; margin-top:4px; line-height:1.6; }
+
+/* ---- DETAIL VIEW ---- */
+.detail-panel { background:#111f42; border:1px solid #1e3060; border-radius:8px; padding:20px; margin-bottom:16px; }
+.detail-panel h3 { font-size:14px; font-weight:800; color:#e0e8ff; margin-bottom:10px; }
+.detail-panel p { font-size:12px; color:#8aaae0; line-height:1.7; }
+.finding-row { background:#0d1630; border-left:3px solid #2a7cff; padding:10px 14px; border-radius:0 5px 5px 0; margin-bottom:8px; font-size:11px; color:#9bb4e8; }
+.finding-row strong { color:#ffd040; display:block; font-size:10px; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; }
+.red-flag { border-left-color:#cc2200 !important; }
+.red-flag strong { color:#ff8070 !important; }
+.people-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; }
+.person-mini { background:#0d1630; border:1px solid #1e3060; border-radius:6px; padding:12px 14px; }
+.pm-name { font-size:12px; font-weight:800; color:#e0e8ff; }
+.pm-title { font-size:10px; color:#5a7aaa; margin-top:2px; }
+.pm-why { font-size:10px; color:#9bb4e8; margin-top:5px; line-height:1.5; }
+
+/* ---- NEXT STEPS SECTION ---- */
+.next-steps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+.ns-card { background:#111f42; border:1px solid #1e3060; border-radius:8px; padding:16px; }
+.ns-card h4 { font-size:12px; font-weight:800; color:#ffd040; margin-bottom:9px; }
+.ns-item { display:flex; gap:8px; margin-bottom:7px; font-size:11px; color:#8aaae0; align-items:flex-start; line-height:1.6; }
+.ns-num { background:#1e3060; color:#2a7cff; font-size:9px; font-weight:800; padding:1px 5px; border-radius:3px; flex-shrink:0; margin-top:2px; }
+
+/* ---- SCROLLBAR ---- */
+.content::-webkit-scrollbar { width:5px; }
+.content::-webkit-scrollbar-track { background:#0d1630; }
+.content::-webkit-scrollbar-thumb { background:#1e3060; border-radius:3px; }
+.content::-webkit-scrollbar-thumb:hover { background:#2a4a88; }
+
+@media(max-width:700px){
+  .sidebar{display:none;}
+  .stat-pills{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-title">💎 CRYSTAL INTEL</div>
+    <div class="logo-sub">Command Center</div>
+    <div class="case-tag">
+      <strong>ACTIVE CASE</strong>
+      Nerds Xpress / Dustin Barlow<br>
+      DPSCD $18M+ Investigation
+    </div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showSection('home')">
+    <span class="nav-icon">🏠</span><span class="nav-label">Home &amp; Status</span>
+  </div>
+  <div class="nav-item" onclick="showSection('nextsteps')">
+    <span class="nav-icon">🎯</span><span class="nav-label">Strategy &amp; Next Steps</span><span class="nav-badge">!</span>
+  </div>
+
+  <div class="nav-section">Investigation Tools</div>
+  <div class="nav-item" onclick="showSection('search')">
+    <span class="nav-icon">🔍</span><span class="nav-label">Search Any Name</span>
+  </div>
+  <div class="nav-item" onclick="showSection('mindmap')">
+    <span class="nav-icon">🕸️</span><span class="nav-label">Entity Network Map</span>
+  </div>
+  <div class="nav-item" onclick="showSection('dpscd')">
+    <span class="nav-icon">🏛️</span><span class="nav-label">DPSCD Insiders</span><span class="nav-new">NEW</span>
+  </div>
+  <div class="nav-item" onclick="showSection('employees')">
+    <span class="nav-icon">👥</span><span class="nav-label">NX Employees</span>
+  </div>
+  <div class="nav-item" onclick="showSection('tracker')">
+    <span class="nav-icon">📋</span><span class="nav-label">Search Tracker</span>
+  </div>
+  <div class="nav-item" onclick="showSection('databases')">
+    <span class="nav-icon">🗂️</span><span class="nav-label">All Databases</span>
+  </div>
+
+  <div class="nav-section">Reports &amp; Docs</div>
+  <div class="nav-item" onclick="showSection('reports')">
+    <span class="nav-icon">📄</span><span class="nav-label">Word / Drive Docs</span>
+  </div>
+
+  <div class="nav-section">Other Programs</div>
+  <div class="nav-item" onclick="showSection('ace')">
+    <span class="nav-icon">🏫</span><span class="nav-label">ACE Program</span>
+  </div>
+  <div class="nav-item" onclick="showSection('ts')">
+    <span class="nav-icon">📡</span><span class="nav-label">TS Systems / Cisco</span>
+  </div>
+
+  <div class="sidebar-footer">
+    Updated Dec 17, 2026<br>
+    sterlingbrooksew@gmail.com<br>
+    <span style="color:#cc2200">CONFIDENTIAL</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pageTitle">Home &amp; Status</div>
+      <div class="page-sub" id="pageSub">Overview of all intelligence, research progress, and active investigations</div>
+    </div>
+    <div class="stat-pills">
+      <div class="stat-pill"><div class="pv">$18M+</div><div class="pl">NX+LCI FY26</div></div>
+      <div class="stat-pill"><div class="pv">10</div><div class="pl">Entities</div></div>
+      <div class="stat-pill"><div class="pv">9</div><div class="pl">DPSCD Insiders</div></div>
+      <div class="stat-pill"><div class="pv">$67K+</div><div class="pl">E-Rate Denied</div></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== HOME ===== -->
+    <div class="section active" id="section-home">
+
+      <div class="priority-box">
+        <h3>⚡ Immediate Priority Actions</h3>
+        <div class="priority-item"><div class="pi-num pi-crit">1</div><div class="pi-text"><strong>Confirm party status</strong> in Corsa case 2026-__-CB — are you the plaintiff or did you discover this filing? Changes your legal strategy completely.</div></div>
+        <div class="priority-item"><div class="pi-num pi-crit">2</div><div class="pi-text"><strong>Scroll remaining DPSCD procurement page</strong> — the page was truncated. FY25 and FY24 NX contracts are unconfirmed. Could add millions more to the total.</div></div>
+        <div class="priority-item"><div class="pi-num pi-crit">3</div><div class="pi-text"><strong>Confirm RFP 25-0076 dollar amount</strong> — DPSCD confirmed NX won Southeastern Security System Additions FMP, but dollar figure not yet published.</div></div>
+        <div class="priority-item"><div class="pi-num pi-high">4</div><div class="pi-text"><strong>Ivan / FBI Detroit (313-965-2323)</strong> — John Draper II is a convicted federal felon who took $50K. Ivan needs to call FBI before tipping Draper off.</div></div>
+        <div class="priority-item"><div class="pi-num pi-high">5</div><div class="pi-text"><strong>Meet with Dustin Barlow / Nerds Xpress</strong> — overdue since Nov 14. They owe money across several contracts. Timing matters.</div></div>
+        <div class="priority-item"><div class="pi-num pi-med">6</div><div class="pi-text"><strong>Approach John Cleary</strong> using Beazley insurance renewal as the entry point. He is both Authorized Officer AND Breach Response Contact on the policy.</div></div>
+      </div>
+
+      <div style="font-size:11px; font-weight:800; color:#5a7aaa; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px;">🛠️ All Intelligence Tools — Click Any Card to Learn More &amp; Launch</div>
+
+      <div class="tool-grid">
+
+        <!-- SEARCH -->
+        <div class="tool-card" onclick="showSection('search')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#1a2a60;">🔍</div>
+            <div><div class="tool-card-name">Search Any Name or Company</div><div class="tool-card-category">Investigation Launcher</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Type any person or company name and instantly get a complete investigation checklist — every database, every search link, pre-filled and ready to click. Tracks what you've checked.</div>
+            <div class="research-bar">
+              <div class="rb-label">What You Get</div>
+              <div class="research-facts">
+                <div class="rf">50+ databases pre-linked (courts, contracts, E-Rate, property, federal)</div>
+                <div class="rf">Priority levels: Critical, High, Medium on each step</div>
+                <div class="rf">Session memory — saves every name you've searched</div>
+                <div class="rf">Connected persons auto-suggested (Barlow network pre-loaded)</div>
+              </div>
+            </div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/intel_search_generator.html" target="_blank">🚀 Launch Tool</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIND MAP -->
+        <div class="tool-card" onclick="showSection('mindmap')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#1a1a40;">🕸️</div>
+            <div><div class="tool-card-name">Barlow / NX Entity Network Map</div><div class="tool-card-category">Interactive Mind Map</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Click-to-explore visual map of every entity, person, contract, and lawsuit connected to Dustin Barlow and Nerds Xpress. Drag nodes, zoom in, click for detail panels with source links.</div>
+            <div class="research-bar">
+              <div class="rb-label">What's Mapped</div>
+              <div class="research-facts">
+                <div class="rf">10 entities (6 Michigan, 2 Florida, 2 key individuals)</div>
+                <div class="rf">$4M+ City of Detroit contracts documented</div>
+                <div class="rf">Active lawsuit: 2026-CB (4 defendants)</div>
+                <div class="rf">OMNIA/Lenovo cooperative contract — the $15.3M pathway</div>
+              </div>
+            </div>
+            <div class="depth-meter"><span class="depth-label">Research Depth:</span><div class="depth-dots"><div class="depth-dot full"></div><div class="depth-dot full"></div><div class="depth-dot full"></div><div class="depth-dot full"></div><div class="depth-dot filled"></div></div><span style="font-size:9px;color:#5a7aaa;">Deep</span></div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_mindmap.html" target="_blank">🚀 Open Map</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- DPSCD PERSONNEL -->
+        <div class="tool-card" onclick="showSection('dpscd')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#0d2a0d;">🏛️</div>
+            <div><div class="tool-card-name">DPSCD Key Personnel</div><div class="tool-card-category">Insider Profiles — NEW</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">The 9 DPSCD employees who approved, oversaw, and received every Nerds Express contract. Full org chart chain of command. 4 documented red flags — including DPSCD's own internal physical security team doing the same work NX was paid millions for.</div>
+            <div class="research-bar">
+              <div class="rb-label">Who's Profiled</div>
+              <div class="research-facts">
+                <div class="rf">Dr. Vitti (Superintendent — personally signed NX contracts)</div>
+                <div class="rf">Joseph Hilliard (IT gatekeeper — appears on EVERY NX contract)</div>
+                <div class="rf">Ernest Fair (Procurement Director — real boss of awards)</div>
+                <div class="rf">Bernadette Kakooza (Inspector General — independent watchdog)</div>
+                <div class="rf">Tyler Tagai + team (DPSCD's OWN physical security engineers)</div>
+              </div>
+            </div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/dpscd_key_personnel.html" target="_blank">🚀 Open Profiles</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPLOYEES -->
+        <div class="tool-card" onclick="showSection('employees')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#2a0d1a;">👥</div>
+            <div><div class="tool-card-name">NX Employee Tracker</div><div class="tool-card-category">Workforce Intelligence</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Every known Nerds Xpress employee — current and former — researched across LinkedIn, ZoomInfo, court records, and public bios. Tracks who left after key events, role changes, and connections to other entities.</div>
+            <div class="research-bar">
+              <div class="rb-label">Research Done</div>
+              <div class="research-facts">
+                <div class="rf">25+ employees identified and profiled</div>
+                <div class="rf">Mike Pacioni (VP) — bridge between NX and LCI (the follow-on contractor)</div>
+                <div class="rf">Scott Reitman (VP) — may have departed before large contracts signed</div>
+                <div class="rf">Vincent Fuller, Leonard Williams, others documented</div>
+              </div>
+            </div>
+            <div class="depth-meter"><span class="depth-label">Research Depth:</span><div class="depth-dots"><div class="depth-dot full"></div><div class="depth-dot full"></div><div class="depth-dot filled"></div><div class="depth-dot"></div><div class="depth-dot"></div></div><span style="font-size:9px;color:#5a7aaa;">Medium</span></div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/nx_employee_tracker.html" target="_blank">🚀 Open Tracker</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH TRACKER -->
+        <div class="tool-card" onclick="showSection('tracker')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#1a2a10;">📋</div>
+            <div><div class="tool-card-name">Master Search Criteria Tracker</div><div class="tool-card-category">Research Log</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Every database searched, every entity checked, every result found — all logged in one place. Filter by status (found / not found / pending). Never search the same database twice. Builds the evidence trail.</div>
+            <div class="research-bar">
+              <div class="rb-label">What's Logged</div>
+              <div class="research-facts">
+                <div class="rf">48+ search entries across 15+ databases</div>
+                <div class="rf">Status: Found, Not Found, Pending, Needs Review</div>
+                <div class="rf">Source links saved for every result</div>
+                <div class="rf">Last searched date and notes per entry</div>
+              </div>
+            </div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_search_tracker.html" target="_blank">🚀 Open Tracker</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- DATABASES -->
+        <div class="tool-card" onclick="showSection('databases')">
+          <div class="tool-card-top">
+            <div class="tool-icon" style="background:#0d1a2a;">🗂️</div>
+            <div><div class="tool-card-name">Research Database Directory</div><div class="tool-card-category">Database Hub — 40+ Sources</div></div>
+          </div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Type any name once — it pre-fills search links for 40+ public databases simultaneously. Courts, property, contracts, E-Rate, federal spending, news, social media. The right first stop for any new person or company.</div>
+            <div class="research-bar">
+              <div class="rb-label">Databases Included</div>
+              <div class="research-facts">
+                <div class="rf">DPSCD Procurement, City of Detroit, Wayne/Oakland County</div>
+                <div class="rf">Michigan LARA, OpenCorporates, SAM.gov, USASpending</div>
+                <div class="rf">PACER, MOCCS, CourtListener, USAC/E-Rate Connect</div>
+                <div class="rf">ZoomInfo, Whitepages, Spokeo, LinkedIn, Glassdoor</div>
+              </div>
+            </div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/research_databases.html" target="_blank">🚀 Open Directory</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /home -->
+
+    <!-- ===== NEXT STEPS / STRATEGY ===== -->
+    <div class="section" id="section-nextsteps">
+      <div class="section-header">
+        <h2>🎯 Strategy &amp; Next Steps</h2>
+        <p>Prioritized research gaps, legal strategy, and recommended actions based on what we've found so far</p>
+      </div>
+
+      <div class="next-steps-grid">
+
+        <div class="ns-card" style="border-top:3px solid #cc2200;">
+          <h4>🔴 Critical — Do These First</h4>
+          <div class="ns-item"><span class="ns-num">1</span>Confirm your party status in case 2026-__-CB. Are you the plaintiff? Or did you discover this filing through public records? The answer changes everything about how you can use this evidence.</div>
+          <div class="ns-item"><span class="ns-num">2</span>Scroll the full DPSCD procurement page (use browser tool — Cloudflare blocks direct fetch). FY25/FY24 NX contracts are still unconfirmed. The page was truncated — could be another $3-5M+ undocumented.</div>
+          <div class="ns-item"><span class="ns-num">3</span>Confirm the dollar amount for RFP 25-0076 (Southeastern Security System Additions). BoardDocs link exists but dollar figure wasn't published. File a public records request or call DPSCD Procurement (Ernest Fair's office).</div>
+        </div>
+
+        <div class="ns-card" style="border-top:3px solid #cc6600;">
+          <h4>🟡 High — This Week</h4>
+          <div class="ns-item"><span class="ns-num">1</span>Research Mike Pacioni's full background — he's the bridge between NX (installs May 2026) and LCI (adds on July 2026 at same 4 schools). His family (father + brother) may also be involved. This NX-to-LCI hand-off pattern is worth $1.2M+.</div>
+          <div class="ns-item"><span class="ns-num">2</span>Confirm whether Nerds Express is registered on SAM.gov (federal). They appear to have zero federal contracts. If Corsa Executive Holdings is the entity receiving money from NX, check Corsa on SAM.gov too.</div>
+          <div class="ns-item"><span class="ns-num">3</span>Pull DPSCD BoardDocs agenda items for all NX contract approvals. Each contract goes to the full school board for a vote — the board meeting minutes will show who voted yes, any discussion, and any objections.</div>
+          <div class="ns-item"><span class="ns-num">4</span>Research Joseph Hilliard's background and any prior connection to NX or Barlow. He appears on every single NX contract as the IT contact AND manages DPSCD's own physical security team. This is the single most important person in the procurement chain.</div>
+        </div>
+
+        <div class="ns-card" style="border-top:3px solid #1e3a7a;">
+          <h4>🔵 Research Gaps Still Open</h4>
+          <div class="ns-item"><span class="ns-num">1</span>People Driven Technology — appeared on 3+ DPSCD contracts (26-0210, 26-0217, 26-0142) under Joseph Hilliard. Unknown company. Run full profile through Research Database Directory.</div>
+          <div class="ns-item"><span class="ns-num">2</span>Sound Planning Communications Inc — runs parallel contracts at same DPSCD schools as NX. Part of the same coordinated pattern? Who owns it? Run the Universal Search Generator on this company.</div>
+          <div class="ns-item"><span class="ns-num">3</span>D&amp;C Executive Exports LLC — filed same day as Corsa (Sept 21, 2018), same address, zero public activity. This entity has never been researched beyond the formation date. What was it formed to do?</div>
+          <div class="ns-item"><span class="ns-num">4</span>Trafera LLC (27-0097, $1.8M) — bought replacement student devices Nov 2026, same grade range (3-8) as NX's $15.3M contract. Are they the actual device supplier that NX was reselling from? Pull their SAM.gov and corporate records.</div>
+        </div>
+
+        <div class="ns-card" style="border-top:3px solid #1a6633;">
+          <h4>🟢 If You're the Plaintiff</h4>
+          <div class="ns-item"><span class="ns-num">1</span>The Inspector General (Bernadette Kakooza) reports directly to the DPSCD Board — not to Vitti. Her office has forensic auditors and special investigators. A formal OIG referral with your documented evidence bypasses the entire Vitti/Hilliard/Jackson chain.</div>
+          <div class="ns-item"><span class="ns-num">2</span>E-Rate violations (40.5% of denials = competitive bidding) are within USAC and FCC jurisdiction. The Sept 2023 sole-bid is documented. USAC takes complaints at sl.universalservice.org. FCC Enforcement Bureau: fcc.gov/consumers/guides/filing-informal-complaint.</div>
+          <div class="ns-item"><span class="ns-num">3</span>The Corsa Executive Holdings angle — same-day filing, zero web presence, same address as NX — is a classic veil-piercing scenario. If NX paid money to Corsa from public contracts, that's the financial flow evidence. Michigan UCC filings may show Corsa as a secured creditor of NX.</div>
+          <div class="ns-item"><span class="ns-num">4</span>Ask Crystal to build a formal evidence timeline document — every contract, every date, every payment, every red flag in chronological order. That becomes Exhibit A.</div>
+        </div>
+
+      </div>
+    </div><!-- /nextsteps -->
+
+    <!-- ===== SEARCH SECTION ===== -->
+    <div class="section" id="section-search">
+      <div class="section-header">
+        <h2>🔍 Search Any Name or Company</h2>
+        <p>Enter any person or company into the Universal Investigative Search Generator — it instantly creates a complete, prioritized checklist of every database to search, with direct links pre-filled for that specific name.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>How It Works</h3>
+        <p style="margin-bottom:14px;">1. Type the name in the Subject field. Add company name, state, and city for more accurate links.<br>2. Choose investigation type (Full, Business Only, Person Only, Contracts Only, Legal Only).<br>3. Click ⚡ Generate — the full checklist appears below with every database link already filled in.<br>4. Click each link to open that database with the name pre-searched.<br>5. Check off each step as you complete it. Progress is tracked and saved in your browser.</p>
+        <div class="finding-row"><strong>Bug Fix Applied (Dec 17)</strong>Fixed: USASpending URL was using an unresolved variable causing the page to silently fail on some browsers. The generate button now works correctly for all names including "Nerds", "Nerds Xpress", or any generic term.</div>
+        <div class="finding-row"><strong>Pro Tip</strong>For NX investigation: search "Nerds Express Inc" (the Inc entity that DPSCD contracts with), then separately search "Nerds Xpress LLC" (the E-Rate entity). Different legal entities, different database records.</div>
+        <div class="finding-row"><strong>Connected Persons</strong>The Barlow network is pre-loaded. After generating for Dustin Barlow, scroll down to see "Connected Persons" cards — click any of them to immediately investigate that person.</div>
+      </div>
+      <div style="text-align:center; padding:10px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/intel_search_generator.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Search Generator</a>
+      </div>
+    </div>
+
+    <!-- ===== MIND MAP SECTION ===== -->
+    <div class="section" id="section-mindmap">
+      <div class="section-header">
+        <h2>🕸️ Entity Network Map</h2>
+        <p>Interactive visual map of every entity, person, contract, and lawsuit in the Barlow / Nerds Xpress investigation. Drag nodes, zoom in, click for detail panels.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>What's Mapped — Full Inventory</h3>
+        <div class="finding-row"><strong>Michigan Entities</strong>Nerds Xpress LLC (active), Nerds Xpress Group LLC (active), Nerds Express Inc (DPSCD vendor), Corsa Executive Holdings LLC (defendant, no web presence), D&amp;C Executive Exports LLC (zero activity), Barlow Enterprises LLC (revoked 2020)</div>
+        <div class="finding-row"><strong>Florida Entities</strong>SecureTech Enterprises LLC (Dustin Barlow, Manager), Fact Finders Nerds Xpress Collaborative LLC (JV with Kenneth Webb Sr.)</div>
+        <div class="finding-row"><strong>Key People</strong>Dustin Barlow (CEO), Kenneth Webb Sr. (Fact Finders Group, Chicago), Eze Ejelonu (Best Network Design, Gordie Howe Bridge), Arik Trysker (BND Owner)</div>
+        <div class="finding-row"><strong>Contracts &amp; Relationships</strong>City of Detroit $2.4M+ (2020-2028), DPSCD FY26 ~$16.8M NX + ~$1.3M LCI, E-Rate 22 Michigan districts SPIN 143052558 ($1.6M committed, $67K+ denied), Gordie Howe Bridge FMP teaming with Best Network Design, OMNIA/Lenovo cooperative (how the $15.3M was awarded)</div>
+        <div class="finding-row red-flag"><strong>Active Lawsuit</strong>2026-__-CB — 4 defendants: Nerds Xpress LLC, Nerds Express Inc., Corsa Executive Holdings LLC, Dustin Barlow (individual). Wayne or Oakland County Circuit Court.</div>
+      </div>
+      <div style="text-align:center; padding:10px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_mindmap.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Interactive Map</a>
+      </div>
+    </div>
+
+    <!-- ===== DPSCD SECTION ===== -->
+    <div class="section" id="section-dpscd">
+      <div class="section-header">
+        <h2>🏛️ DPSCD Key Personnel</h2>
+        <p>The 9 internal DPSCD decision-makers who approved, oversaw, and received every Nerds Express contract. Built from the official FY26 Organizational Chart (Feb 2026) and confirmed contract PDFs.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>The Critical Finding</h3>
+        <div class="finding-row red-flag"><strong>DPSCD Has Its Own Physical Security Team</strong>Tyler Tagai (Physical Security Engineer), Robert Woznak (Physical Security Engineer), and George Gibson (Physical Security Technician) are DPSCD full-time employees reporting to Joseph Hilliard. DPSCD simultaneously paid Nerds Express $302K + $320K + $311K + $324K for security installations — with zero subcontractors listed on any contract. What was the internal team doing?</div>
+        <div class="finding-row red-flag"><strong>$15.3M Bypassed the Superintendent</strong>The cooperative device contract (26-0350, $15,296,151) used the OMNIA/Lenovo mechanism — no Vitti signature required. Ernest Fair (Procurement) and/or Joseph Hilliard (IT) may have authorized a $15.3M award to a 25-person security company without top executive sign-off.</div>
+        <div class="finding-row red-flag"><strong>One Person on Every Single Contract</strong>Joseph Hilliard appears as the IT department contact on EVERY Nerds Express contract, EVERY Sound Planning contract, EVERY People Driven Technology contract, and the Merit Network contract. One gatekeeper controlling recommendations across all IT and security awards.</div>
+        <div class="finding-row"><strong>Independent Oversight Exists</strong>Inspector General Bernadette Kakooza reports directly to the Board — not to Vitti. Her forensic auditors and special investigators can investigate procurement misconduct without Vitti or Jackson involvement.</div>
+      </div>
+      <div class="people-grid" style="margin-top:16px;">
+        <div class="person-mini"><div class="pm-name">Dr. Nikolai P. Vitti</div><div class="pm-title">Superintendent</div><div class="pm-why">Personally signed 26-0317 and 26-0322 on 5/14/26. Harvard Ed.D. At DPSCD since 2017.</div></div>
+        <div class="person-mini"><div class="pm-name">Joseph Hilliard</div><div class="pm-title">Exec. Dir., Technology Infrastructure</div><div class="pm-why">Appears on EVERY NX and tech/security contract. Manages his own physical security team. Single point of recommendation for all IT vendor awards.</div></div>
+        <div class="person-mini"><div class="pm-name">Ernest Fair</div><div class="pm-title">Exec. Dir., Procurement</div><div class="pm-why">Real boss of procurement process. Reports to CFO. Likely authorized the $15.3M cooperative without Vitti's signature.</div></div>
+        <div class="person-mini"><div class="pm-name">Bernadette Kakooza</div><div class="pm-title">Inspector General (Independent)</div><div class="pm-why">Reports to Board of Education, not Vitti. Has forensic auditors and special investigators. Can investigate without admin interference.</div></div>
+        <div class="person-mini"><div class="pm-name">Tyler Tagai</div><div class="pm-title">Physical Security Engineer</div><div class="pm-why">DPSCD's own in-house security engineer — same type of work NX billed $1.2M+ for. Reports to Hilliard.</div></div>
+        <div class="person-mini"><div class="pm-name">Machion Jackson</div><div class="pm-title">Deputy Superintendent, Operations</div><div class="pm-why">Cabinet level. Named as "Executive Director of Procurement's Technical Representative" on NX contracts.</div></div>
+      </div>
+      <div style="text-align:center; padding:16px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/dpscd_key_personnel.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Full Personnel Profiles</a>
+      </div>
+    </div>
+
+    <!-- ===== EMPLOYEES ===== -->
+    <div class="section" id="section-employees">
+      <div class="section-header">
+        <h2>👥 NX Employee Tracker</h2>
+        <p>All known Nerds Xpress current and former employees — researched across LinkedIn, ZoomInfo, court records, and public sources.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>Key Findings</h3>
+        <div class="finding-row"><strong>Mike Pacioni — The LCI Bridge</strong>VP at Nerds Xpress who connects NX to Learning Consultants Inc (LCI). NX installs at a school in May 2026, LCI comes in with "additions" at the same school in July 2026. This sequential pattern repeated at CMA, PRMX, Cody, and Pershing — 4 schools, $1.2M+ combined. Pacioni family (father + brother) may also be involved.</div>
+        <div class="finding-row"><strong>Scott Reitman — Former VP</strong>Senior leadership who may have departed before the large 2026 contracts were signed. Departure timing matters — was NX operating below capacity during major installs?</div>
+        <div class="finding-row"><strong>Company Size vs. Contract Scale</strong>NX is approximately 25 people. They claimed zero subcontractors on every DPSCD security installation contract. The gap between their staff size and the scope of work is a performance obligation question.</div>
+      </div>
+      <div style="text-align:center; padding:10px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/nx_employee_tracker.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Employee Tracker</a>
+      </div>
+    </div>
+
+    <!-- ===== TRACKER ===== -->
+    <div class="section" id="section-tracker">
+      <div class="section-header">
+        <h2>📋 Master Search Criteria Tracker</h2>
+        <p>Every database searched, result logged, and research status tracked in one place. The official record of what has been investigated.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>What's Been Searched</h3>
+        <div class="finding-row"><strong>Completed</strong>Michigan LARA, OpenCorporates (all states), Florida Sunbiz, City of Detroit Open Data, DPSCD Procurement (browser — Cloudflare blocks direct), BoardDocs (multiple contracts pulled), OMNIA/Lenovo reseller list, E-Rate Connect SPIN 143052558, ZoomInfo, LinkedIn, Oakland County Elite 40 Under 40, news (Crain's, MichiganChronicle)</div>
+        <div class="finding-row"><strong>Pending / Gaps</strong>SAM.gov for all 10 entities, USASpending.gov (requires POST — browser needed), Michigan UCC filings, PACER federal courts (Corsa case number), property records for 440 Burroughs St and 25240 Lahser Rd, DPSCD FY25/FY24 procurement page (truncated), Fact Finders Group full contract history</div>
+      </div>
+      <div style="text-align:center; padding:10px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_search_tracker.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Search Tracker</a>
+      </div>
+    </div>
+
+    <!-- ===== DATABASES ===== -->
+    <div class="section" id="section-databases">
+      <div class="section-header">
+        <h2>🗂️ Research Database Directory</h2>
+        <p>Type any name once — instantly gets pre-filled search links for 40+ public databases. The standard first step for any new person or company in the investigation.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>8 Database Categories</h3>
+        <div class="finding-row"><strong>Michigan Government</strong>LARA entity search, Secretary of State UCC filings, Michigan Treasury (tax liens), SIGMA vendor payments, DTMB procurement</div>
+        <div class="finding-row"><strong>Local Government</strong>DPSCD Procurement, City of Detroit Open Data, Detroit City Council, Wayne County Purchasing, Oakland County Purchasing, SEMCOG</div>
+        <div class="finding-row"><strong>Courts</strong>Michigan MOCCS, Wayne County Circuit Court, Oakland County Courts, PACER, CourtListener, Michigan Bankruptcy Court</div>
+        <div class="finding-row"><strong>Federal</strong>SAM.gov, USASpending.gov, E-Rate Connect, USAC Login, FCC license search</div>
+        <div class="finding-row"><strong>People Intelligence</strong>ZoomInfo, LinkedIn, Facebook, Whitepages, Spokeo, TruthFinder</div>
+        <div class="finding-row"><strong>Business Intelligence</strong>OpenCorporates (all states), Dun &amp; Bradstreet, BBB, SunBiz (Florida), HigherGov</div>
+        <div class="finding-row"><strong>Property</strong>Oakland County BSA, Wayne County Treasurer, Equalization records</div>
+        <div class="finding-row"><strong>News</strong>Google News, Crain's Detroit, Detroit Free Press, MLive, Michigan Chronicle, Ripoff Report</div>
+      </div>
+      <div style="text-align:center; padding:10px;">
+        <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/research_databases.html" target="_blank" style="font-size:14px; padding:12px 28px;">🚀 Open Database Directory</a>
+      </div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="section" id="section-reports">
+      <div class="section-header">
+        <h2>📄 Word Documents &amp; Drive Reports</h2>
+        <p>All formal reports, profiles, and documents built during the investigation. Stored in Derrick's Google Drive.</p>
+      </div>
+      <div class="tool-grid">
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#1e3a7a;">📄</div><div><div class="tool-card-name">NX / Barlow Master Profile</div><div class="tool-card-category">Word Document — Drive</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Complete business profile: 10 entities, $4M+ contracts, 4 people, E-Rate denial root-cause analysis, 8 red flags, full source log. Formal document suitable for attorney or investigator.</div>
+            <div class="research-facts" style="margin-top:8px;"><div class="rf">44KB Word document, python-docx built</div><div class="rf">All sources cited with dates</div></div>
+            <div class="tool-btns"><a class="tbtn tbtn-drive" href="https://drive.google.com/file/d/1fk-sIHc9OWD3QEa2o5DaVFTeW4Oz7cdN/view" target="_blank">📁 Open in Drive</a></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#1e3a7a;">📄</div><div><div class="tool-card-name">Barlow / Corsa Expanded Profile</div><div class="tool-card-category">Word Document — Drive</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Deep-dive profile focused on the Corsa Executive Holdings entity network — same-day filings, veil-piercing theory, lawsuit background, Florida entities.</div>
+            <div class="tool-btns"><a class="tbtn tbtn-drive" href="https://drive.google.com/file/d/1iedmJBAOIF3SIzZJI4EFEDjvXPlpvPbu/view" target="_blank">📁 Open in Drive</a></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#1e3a7a;">📁</div><div><div class="tool-card-name">All Contact Profiles Folder</div><div class="tool-card-category">Drive Folder</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Asia Boyd, Judge Evans, Kimberly Mitchell-Love, Eddie Washington, Alexandria Barnes, Sara Easter, Joshua Ashford, Kevin Brender, and all business profiles. Contact profiles named Contact_Profile_[Name](date).docx.</div>
+            <div class="tool-btns"><a class="tbtn tbtn-drive" href="https://drive.google.com/drive/folders/1gXj5VFzDmYfoKxGjh0gM4n_kq2hmJmWh" target="_blank">📁 Open Folder</a></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#1e3a7a;">📁</div><div><div class="tool-card-name">Main Working Directory</div><div class="tool-card-category">Drive Folder</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Top-level working directory in Derrick's Drive. All deliverables, agent files, and project documents live here.</div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-drive" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Working Directory</a>
+              <a class="tbtn tbtn-secondary" href="https://drive.google.com/drive/folders/1o-9W7YiBcebJOCktbCfcaGPW7-1N4d_i" target="_blank">📁 Agent Folder</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ACE PROGRAM ===== -->
+    <div class="section" id="section-ace">
+      <div class="section-header">
+        <h2>🏫 ACE Program — University Preparatory Academy</h2>
+        <p>Advanced Career &amp; Engineering — after-school IT certification program for Detroit high school students, launching 2027</p>
+      </div>
+      <div class="tool-grid">
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#0d2a0d;">🌐</div><div><div class="tool-card-name">ACE Student Portal</div><div class="tool-card-category">Live GitHub Pages</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">Public-facing ACE program portal. Shows program stats ($49K avg Detroit IT salary, 90% target pass rate), certification tracks, and application information.</div>
+            <div class="tool-btns">
+              <a class="tbtn tbtn-launch" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/" target="_blank">🌐 Live Portal</a>
+              <a class="tbtn tbtn-secondary" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer.html" target="_blank">📢 Web Flyer</a>
+              <a class="tbtn tbtn-secondary" href="https://stallingsderrick-maker.github.io/ace-uprep-portal/flyer-print.html" target="_blank">🖨️ Print Flyer</a>
+            </div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-card-top"><div class="tool-icon" style="background:#0d2a0d;">📄</div><div><div class="tool-card-name">ACE Clean Proposal v5</div><div class="tool-card-category">Canonical Working Copy — Drive</div></div></div>
+          <div class="tool-card-body">
+            <div class="tool-desc">The definitive ACE proposal document for Cliff / DJ Cherif pitch. Blocked on: partner college name confirmation (WCCCD or Wayne State — Cliff's meeting), MCL 61v citation verification (call MDE CTE 517-241-4000).</div>
+            <div class="tool-btns"><a class="tbtn tbtn-drive" href="https://drive.google.com/drive/folders/1lJpGjFuLptzQO8W8PBwKXiBDxDIZmDdS" target="_blank">📁 Working Directory</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TS SYSTEMS ===== -->
+    <div class="section" id="section-ts">
+      <div class="section-header">
+        <h2>📡 TS Systems — Cisco E-Rate Partner Reactivation</h2>
+        <p>Case CCM-606818 — Cisco partner reactivation for UPrep Category 2 E-Rate bid ($811K+). Deadline was Dec 16, 2026.</p>
+      </div>
+      <div class="detail-panel">
+        <h3>Current Status</h3>
+        <div class="finding-row"><strong>Step 1 &amp; 2 Confirmed Complete</strong>Tara emailed Shannon Darcy (ScanSource) on Monday Dec 14 at 5:43 PM. Shannon confirmed via 3 PM EST call Dec 15. Quote #01050121 received — Total $618,705.17, Deal ID PP-FAST-150725-40173.</div>
+        <div class="finding-row red-flag"><strong>Step 3 — Cisco Upload (DEADLINE WAS DEC 16)</strong>Tara must download the Combined PDF from Drive and upload to Cisco CCM-606818 portal. Confirm this was done.</div>
+        <div class="finding-row"><strong>RTG vs CFG Clarification</strong>ScanSource quoted CW9174I-RTG / CW9176I-RTG (global domain). Same hardware as CFG — domain configured at setup. Confirmed under Deal ID PP-FAST-150725-40173. Quote expires Dec 29, 2026. Deal ID expires Jan 23, 2027.</div>
+        <div class="finding-row"><strong>Remaining Steps (Steps 4 &amp; 5)</strong>After Cisco approves: (4) Submit CCW Deal Registration — Competitive Displacement: Ubiquiti, tag Eli Forbes (elforbes@cisco.com), link Form 470 within 14 days when it posts. (5) File FCC Form 473 (SPAC) when USAC opens FY2027 window.</div>
+      </div>
+      <div class="tool-btns" style="padding:0 0 16px;">
+        <a class="tbtn tbtn-launch" href="https://customerservice.cloudapps.cisco.com/?woid=Q0lTQ08tQ1BFLUNTLVdPUkstR04rQ0NNLTYwNjgxOA==" target="_blank">🔗 Cisco CCM-606818</a>
+        <a class="tbtn tbtn-drive" href="https://drive.google.com/drive/folders/1nNtm8EmUgFheYLMzr5VwAdyuxu6dwWex" target="_blank">📁 TS Systems Drive Folder</a>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const sections = {
+  home: { title:'Home &amp; Status', sub:'Overview of all intelligence, research progress, and active investigations' },
+  nextsteps: { title:'Strategy &amp; Next Steps', sub:'Prioritized research gaps, legal strategy, and recommended actions' },
+  search: { title:'Search Any Name or Company', sub:'Universal Investigative Search Generator — 50+ databases, pre-filled links' },
+  mindmap: { title:'Entity Network Map', sub:'10 entities, $4M+ contracts, 4 people, active lawsuit — interactive visual' },
+  dpscd: { title:'DPSCD Key Personnel', sub:'9 insiders profiled — Vitti, Hilliard, Fair, Kakooza, Tagai and more' },
+  employees: { title:'NX Employee Tracker', sub:'25+ Nerds Xpress employees researched — current and former' },
+  tracker: { title:'Master Search Criteria Tracker', sub:'48+ searches logged — what\'s been done, what\'s pending, what was found' },
+  databases: { title:'Research Database Directory', sub:'40+ databases in 8 categories — type any name, all links pre-fill' },
+  reports: { title:'Word Documents & Drive Reports', sub:'Formal profiles, evidence documents, and working files in Google Drive' },
+  ace: { title:'ACE Program — UPrep', sub:'Advanced Career & Engineering — IT certification program launching 2027' },
+  ts: { title:'TS Systems / Cisco E-Rate', sub:'Case CCM-606818 — partner reactivation and UPrep $811K+ E-Rate bid' },
+};
+
+function showSection(key) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + key).classList.add('active');
+
+  // Find nav item
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') === "showSection('" + key + "')") n.classList.add('active');
+  });
+
+  const info = sections[key] || { title: key, sub: '' };
+  document.getElementById('pageTitle').innerHTML = info.title;
+  document.getElementById('pageSub').textContent = info.sub;
+
+  // Scroll to top
+  document.querySelector('.content').scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
