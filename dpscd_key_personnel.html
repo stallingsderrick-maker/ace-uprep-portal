@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPSCD Key Personnel — Contract Intelligence</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#f4f6fa; font-family:'Segoe UI',Arial,sans-serif; color:#1a2340; min-height:100vh; }
+
+  .header {
+    background:linear-gradient(135deg,#1e3a7a 0%,#122458 100%);
+    padding:20px 36px; border-bottom:3px solid #2a5ccf;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .header h1 { font-size:19px; font-weight:800; color:#fff; letter-spacing:1px; }
+  .header h1 span { color:#ffd040; }
+  .header .sub { font-size:11px; color:#9bb4e8; margin-top:3px; }
+  .badge { background:#cc2200; color:#fff; padding:5px 12px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:1px; }
+
+  .stat-bar {
+    background:#fff; border-bottom:1px solid #dde3f0;
+    display:flex; padding:12px 36px; gap:32px; flex-wrap:wrap;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  }
+  .stat-item .val { font-size:20px; font-weight:800; color:#1e3a7a; }
+  .stat-item .lbl { font-size:9px; color:#778; text-transform:uppercase; letter-spacing:0.5px; }
+
+  .notice {
+    background:#fff8e0; border-left:4px solid #d48000; margin:18px 36px 0;
+    padding:12px 16px; border-radius:0 6px 6px 0; font-size:12px; color:#5a3800;
+  }
+  .notice strong { color:#8a4400; }
+
+  .search-bar { padding:16px 36px; }
+  .search-bar input {
+    width:100%; max-width:480px; background:#fff; border:1px solid #c0ccee;
+    color:#1a2340; padding:9px 14px; border-radius:6px; font-size:13px;
+  }
+  .search-bar input:focus { outline:none; border-color:#2a5ccf; }
+
+  .section { padding:16px 36px 0; }
+  .section-title {
+    font-size:11px; text-transform:uppercase; letter-spacing:2px;
+    color:#1e3a7a; font-weight:800; margin-bottom:14px;
+    border-bottom:2px solid #c8d4f0; padding-bottom:7px;
+  }
+
+  .org-chain {
+    background:#fff; border:1px solid #dde3f0; border-radius:8px;
+    padding:18px 20px; margin-bottom:20px; font-size:11px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.05);
+  }
+  .org-chain h3 { font-size:12px; font-weight:800; color:#1e3a7a; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; }
+  .chain-line { display:flex; align-items:flex-start; margin-bottom:4px; }
+  .chain-indent { color:#aabbcc; margin-right:6px; font-family:monospace; }
+  .chain-name { font-weight:700; color:#1a2340; }
+  .chain-title { color:#556677; margin-left:6px; }
+  .chain-highlight { background:#fff3c0; padding:1px 6px; border-radius:3px; color:#7a4a00; font-weight:800; }
+  .chain-red { background:#ffe0d8; padding:1px 6px; border-radius:3px; color:#8a1a00; font-weight:800; }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; margin-bottom:24px; }
+
+  .card {
+    background:#fff; border:1px solid #dde3f0; border-radius:8px;
+    overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.05);
+    transition:box-shadow 0.2s, transform 0.1s;
+  }
+  .card:hover { box-shadow:0 4px 14px rgba(30,58,122,0.12); transform:translateY(-2px); }
+
+  .card-header {
+    padding:14px 16px 10px;
+    border-bottom:1px solid #eef1f8;
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .avatar {
+    width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; flex-shrink:0; font-weight:800;
+    background:#e8eeff; color:#1e3a7a;
+  }
+  .card-name { font-size:14px; font-weight:800; color:#1a2340; }
+  .card-title { font-size:11px; color:#2a5ccf; font-weight:700; margin-top:2px; }
+  .card-dept { font-size:10px; color:#778899; margin-top:2px; }
+
+  .priority-strip {
+    display:flex; align-items:center; gap:8px;
+    padding:7px 16px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .p-critical { background:#fde8e0; color:#8a1a00; }
+  .p-high     { background:#fff3c0; color:#7a4a00; }
+  .p-medium   { background:#d8f0e0; color:#1a5a30; }
+  .p-info     { background:#e0eaff; color:#1a3a7a; }
+
+  .card-body { padding:12px 16px; display:flex; flex-direction:column; gap:10px; }
+
+  .info-row { display:flex; gap:8px; font-size:11px; }
+  .info-label { color:#778899; font-weight:700; min-width:88px; flex-shrink:0; }
+  .info-val { color:#1a2340; }
+
+  .tags { display:flex; flex-wrap:wrap; gap:5px; }
+  .tag {
+    padding:3px 8px; border-radius:3px; font-size:9px;
+    font-weight:700; text-transform:uppercase; letter-spacing:0.4px;
+  }
+  .tag-signed    { background:#ffe0d8; color:#8a1a00; }
+  .tag-approver  { background:#ffd8b0; color:#7a3800; }
+  .tag-gatekeeper{ background:#e8d8ff; color:#4a1a7a; }
+  .tag-watchdog  { background:#d8f0e0; color:#1a5a30; }
+  .tag-conflict  { background:#ffe0a0; color:#7a4000; }
+  .tag-insider   { background:#ddeeff; color:#1a3a6a; }
+  .tag-unknown   { background:#eee; color:#556; }
+
+  .questions {
+    background:#f8f4ff; border-left:3px solid #7a44cc;
+    padding:10px 12px; border-radius:0 5px 5px 0;
+    font-size:11px; color:#3a1a60;
+  }
+  .questions strong { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#7a44cc; display:block; margin-bottom:5px; }
+  .questions ul { list-style:none; display:flex; flex-direction:column; gap:4px; }
+  .questions li::before { content:"→ "; color:#9966dd; }
+
+  .contracts {
+    background:#f0f4ff; border-left:3px solid #2a5ccf;
+    padding:10px 12px; border-radius:0 5px 5px 0;
+    font-size:11px; color:#1a2a50;
+  }
+  .contracts strong { font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#2a5ccf; display:block; margin-bottom:5px; }
+  .contracts ul { list-style:none; display:flex; flex-direction:column; gap:3px; }
+  .contracts li::before { content:"• "; color:#4a7acc; }
+
+  .contact-row {
+    background:#f0fff4; border:1px solid #c0dfc0; border-radius:5px;
+    padding:8px 12px; font-size:11px; display:flex; gap:12px; flex-wrap:wrap;
+  }
+  .contact-row span { color:#1a4a2a; }
+  .contact-row strong { color:#0d3a1a; }
+
+  .footer { text-align:center; padding:22px; color:#8899aa; font-size:10px; border-top:1px solid #dde3f0; margin-top:22px; background:#fff; }
+  .back-link { display:inline-block; margin:0 36px 0; padding:9px 18px; background:#1e3a7a; color:#fff; border-radius:5px; font-size:11px; font-weight:700; text-decoration:none; }
+  .back-link:hover { background:#2a5ccf; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>💎 CRYSTAL INTEL — <span>DPSCD KEY PERSONNEL</span></h1>
+    <div class="sub">Internal decision-makers who approved, oversaw, and received Nerds Express contracts · FY26 Org Chart · Dec 17, 2026</div>
+  </div>
+  <div class="badge">CONFIDENTIAL</div>
+</div>
+
+<div class="stat-bar">
+  <div class="stat-item"><div class="val">9</div><div class="lbl">Key Personnel Profiled</div></div>
+  <div class="stat-item"><div class="val">$18M+</div><div class="lbl">NX+LCI FY26 DPSCD Total</div></div>
+  <div class="stat-item"><div class="val">3</div><div class="lbl">Internal Security Engineers on Staff</div></div>
+  <div class="stat-item"><div class="val">1</div><div class="lbl">Independent Inspector General</div></div>
+  <div class="stat-item"><div class="val">0</div><div class="lbl">Subcontractors Listed on Any NX Contract</div></div>
+</div>
+
+<div class="notice">
+  <strong>Key Pattern:</strong> DPSCD employs its own Physical Security Engineering team (Tagai, Woznak, Gibson) reporting to Joseph Hilliard — the same person who appears as IT contact on every Nerds Express security contract. DPSCD simultaneously paid NX $1.2M+ for security installations with zero subcontractors listed.
+</div>
+
+<a href="https://stallingsderrick-maker.github.io/ace-uprep-portal/intel_index.html" class="back-link" style="display:inline-block; margin:16px 36px 0;" target="_blank">← Back to Master Index</a>
+
+<div class="search-bar">
+  <input type="text" id="searchBox" placeholder="🔍  Search by name, title, or role..." oninput="filterCards()">
+</div>
+
+<!-- ORG CHAIN -->
+<div class="section">
+  <div class="section-title">🏛️ Contract Approval Chain of Command</div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:16px; margin-bottom:24px;">
+
+    <div class="org-chain">
+      <h3>Technology Infrastructure Chain (Contract IT Contact)</h3>
+      <div class="chain-line"><span class="chain-indent">▸</span><span class="chain-name">Dr. Nikolai P. Vitti</span><span class="chain-title">— Superintendent</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;└──</span><span class="chain-name">Machion Jackson</span><span class="chain-title">— Dep. Supt., Operations</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-name">Nicole Cummings</span><span class="chain-title">— Asst. Supt., Technology</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-name">Tonia Gilliam</span><span class="chain-title">— Assistant Director</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-highlight">Joseph Hilliard — Exec. Dir., Tech Infrastructure</span></div>
+      <div class="chain-line" style="margin-top:5px;"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="chain-title">Network, Server, Enterprise Teams</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-red">Physical Security: Tagai / Woznak / Gibson</span></div>
+    </div>
+
+    <div class="org-chain">
+      <h3>Procurement Chain (Contract Award Process)</h3>
+      <div class="chain-line"><span class="chain-indent">▸</span><span class="chain-name">Dr. Nikolai P. Vitti</span><span class="chain-title">— Superintendent (signs contracts)</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;└──</span><span class="chain-name">Jeremy Vidito</span><span class="chain-title">— Chief Financial Officer</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-highlight">Ernest Fair — Exec. Dir., Procurement</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-name">Maisha Parham</span><span class="chain-title">— Project Manager, Procurement</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(also: Quentin May, Johnny Lawrence — Proj. Mgrs)</span></div>
+    </div>
+
+    <div class="org-chain">
+      <h3>Independent Oversight (Board-Level)</h3>
+      <div class="chain-line"><span class="chain-indent">▸</span><span class="chain-name">Board of Education</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;└──</span><span class="chain-highlight">Bernadette Kakooza — Inspector General</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-name">Danielle Anderson</span><span class="chain-title">— Project Manager</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="chain-name">Devin Brown / Eugene Jones</span><span class="chain-title">— Special Investigators</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├──</span><span class="chain-name">Melanie Boggs / Lewaren Wilson</span><span class="chain-title">— Forensic Auditors</span></div>
+      <div class="chain-line"><span class="chain-indent">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└──</span><span class="chain-name">Kelli Williams</span><span class="chain-title">— Compliance Officer</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PERSONNEL CARDS -->
+<div class="section">
+  <div class="section-title">👤 Individual Profiles</div>
+  <div class="cards" id="cardGrid">
+
+    <!-- VITTI -->
+    <div class="card" data-tags="vitti superintendent signed contracts approver top executive">
+      <div class="card-header">
+        <div class="avatar" style="background:#ffe8e0; color:#8a1a00;">NV</div>
+        <div>
+          <div class="card-name">Dr. Nikolai P. Vitti, Ed.D.</div>
+          <div class="card-title">Superintendent, DPSCD</div>
+          <div class="card-dept">Reports to: Board of Education</div>
+        </div>
+      </div>
+      <div class="priority-strip p-critical">🔴 Critical — Final Signatory on Security Contracts</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-signed">Signed Contracts</span>
+          <span class="tag tag-approver">Top Executive</span>
+        </div>
+        <div class="info-row"><span class="info-label">At DPSCD:</span><span class="info-val">Since 2017 (from Duval County, FL / Jacksonville)</span></div>
+        <div class="info-row"><span class="info-label">Education:</span><span class="info-val">B.A. &amp; M.A. Wake Forest; M.Ed. &amp; Ed.D. Harvard</span></div>
+        <div class="info-row"><span class="info-label">Signed:</span><span class="info-val">26-0317 (PRMX, $320K) and 26-0322 (Southwest, $302K) — both dated 5/14/26</span></div>
+        <div class="contracts">
+          <strong>NX Contract Connection</strong>
+          <ul>
+            <li>Personally signed two Nerds Express security contracts on the same day (5/14/26)</li>
+            <li>Did NOT sign the $15.3M cooperative device contract (26-0350) — bypassed at lower level</li>
+            <li>As superintendent, final responsibility for all DPSCD vendor relationships rests here</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Investigation Questions</strong>
+          <ul>
+            <li>Who briefed Vitti on Nerds Express before he signed?</li>
+            <li>Was Vitti aware NX had zero subcontractors listed for large security jobs?</li>
+            <li>Did anyone inform him of the Sept 2023 sole-bid red flag before 2026 awards?</li>
+          </ul>
+        </div>
+        <div class="contact-row">
+          <span><strong>Web:</strong> detroitk12.org/about-dpscd/our-superintendent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOSEPH HILLIARD -->
+    <div class="card" data-tags="hilliard IT technology infrastructure gatekeeper physical security every contract">
+      <div class="card-header">
+        <div class="avatar" style="background:#e8d8ff; color:#4a1a7a;">JH</div>
+        <div>
+          <div class="card-name">Joseph Hilliard</div>
+          <div class="card-title">Executive Director — Department of Technology Infrastructure</div>
+          <div class="card-dept">Reports to: Tonia Gilliam → Nicole Cummings → Machion Jackson → Vitti</div>
+        </div>
+      </div>
+      <div class="priority-strip p-critical">🔴 Critical — Appears on EVERY NX and Tech/Security Contract</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-gatekeeper">IT Gatekeeper</span>
+          <span class="tag tag-conflict">Potential Conflict</span>
+          <span class="tag tag-insider">All Reports Sent Here</span>
+        </div>
+        <div class="info-row"><span class="info-label">Office:</span><span class="info-val">3011 West Grand Blvd, Detroit MI 48202</span></div>
+        <div class="info-row"><span class="info-label">ZoomInfo:</span><span class="info-val">Confirmed Executive Director at DPSCD</span></div>
+        <div class="info-row"><span class="info-label">Owns:</span><span class="info-val">Network, Server, Physical Security, Enterprise, Info Security, NOC/SOC teams</span></div>
+        <div class="contracts">
+          <strong>NX Contract Connection</strong>
+          <ul>
+            <li>Named as IT contact on 26-0317 (PRMX, $320K) — all reports/submissions go to him</li>
+            <li>Named as IT contact on 26-0322 (Southwest, $302K) — same</li>
+            <li>Appears on Sound Planning Communications contracts (same schools as NX)</li>
+            <li>Appears on People Driven Technology contracts (26-0210, 26-0217, 26-0142)</li>
+            <li>Appears on Merit Network contract (26-0207)</li>
+            <li>As IT Executive Director, his recommendation drives every tech/security award</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Critical Investigation Questions</strong>
+          <ul>
+            <li>Hilliard manages his own Physical Security team (Tagai, Woznak, Gibson) — why is NX doing the same work?</li>
+            <li>Did Hilliard recommend NX for contracts? Did he evaluate their work quality?</li>
+            <li>Who approved the $15.3M cooperative device purchase (26-0350) — was it Hilliard?</li>
+            <li>What is Hilliard's relationship with Dustin Barlow? Any prior interactions?</li>
+            <li>Does Hilliard have any financial interest in NX or Corsa Executive Holdings?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERNEST FAIR -->
+    <div class="card" data-tags="ernest fair procurement director real boss awards bids">
+      <div class="card-header">
+        <div class="avatar" style="background:#fff3c0; color:#7a4a00;">EF</div>
+        <div>
+          <div class="card-name">Ernest Fair</div>
+          <div class="card-title">Executive Director — Division of Procurement</div>
+          <div class="card-dept">Reports to: Jeremy Vidito (CFO) → Vitti</div>
+        </div>
+      </div>
+      <div class="priority-strip p-high">🟡 High Priority — Real Boss of Procurement Process</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-approver">Procurement Boss</span>
+          <span class="tag tag-gatekeeper">Award Authority</span>
+        </div>
+        <div class="info-row"><span class="info-label">Role:</span><span class="info-val">Oversees all DPSCD bid/award processes; manages Parham, May, Lawrence</span></div>
+        <div class="info-row"><span class="info-label">Reports to:</span><span class="info-val">Jeremy Vidito (CFO)</span></div>
+        <div class="contracts">
+          <strong>NX Contract Connection</strong>
+          <ul>
+            <li>His division ran every Nerds Express bid and award process</li>
+            <li>Cooperative purchase (26-0350, $15.3M) may have been authorized at his level — no Vitti signature required</li>
+            <li>Sept 2023 sole-bid (1 of 30 invited) went through his department</li>
+            <li>Responsible for E-Rate competitive bidding compliance</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Investigation Questions</strong>
+          <ul>
+            <li>Did Fair authorize the $15.3M cooperative purchase without superintendent sign-off?</li>
+            <li>Was Fair aware that only 1 of 30 invited vendors bid in Sept 2023?</li>
+            <li>Did Fair or his team perform vendor due diligence on NX (entity structure, Corsa)?</li>
+            <li>What is Fair's relationship with Dustin Barlow?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- MACHION JACKSON -->
+    <div class="card" data-tags="machion jackson deputy superintendent operations cabinet technical representative">
+      <div class="card-header">
+        <div class="avatar" style="background:#ddeeff; color:#1a3a6a;">MJ</div>
+        <div>
+          <div class="card-name">Machion Jackson</div>
+          <div class="card-title">Deputy Superintendent — Operations</div>
+          <div class="card-dept">Reports to: Dr. Nikolai P. Vitti (Superintendent)</div>
+        </div>
+      </div>
+      <div class="priority-strip p-high">🟡 High Priority — Cabinet-Level Operations Approver</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-approver">Cabinet Level</span>
+          <span class="tag tag-insider">Named on Contracts</span>
+        </div>
+        <div class="info-row"><span class="info-label">Oversees:</span><span class="info-val">All Operations including IT (via Nicole Cummings) and Facilities/Capital Projects</span></div>
+        <div class="contracts">
+          <strong>NX Contract Connection</strong>
+          <ul>
+            <li>Named as "Executive Director of Procurement's Technical Representative" on 26-0317 and 26-0322</li>
+            <li>Top operations executive — all IT and security contract recommendations flow through his chain</li>
+            <li>As Deputy Supt. Operations, oversees both IT division (Hilliard) and Capital Projects (Simmons)</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Investigation Questions</strong>
+          <ul>
+            <li>Did Jackson review and approve NX contracts before they reached Vitti for signature?</li>
+            <li>Was Jackson aware of the internal physical security team vs. NX overlap?</li>
+            <li>What role did Jackson play in the $15.3M cooperative device purchase?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- BERNADETTE KAKOOZA -->
+    <div class="card" data-tags="kakooza inspector general independent watchdog board forensic audit investigate">
+      <div class="card-header">
+        <div class="avatar" style="background:#d8f0e0; color:#1a5a30;">BK</div>
+        <div>
+          <div class="card-name">Bernadette Kakooza</div>
+          <div class="card-title">Inspector General, DPSCD</div>
+          <div class="card-dept">Reports to: Board of Education (INDEPENDENT — not under Vitti)</div>
+        </div>
+      </div>
+      <div class="priority-strip p-medium">🟢 Watchdog — Independent of Superintendent / Admin Chain</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-watchdog">Independent</span>
+          <span class="tag tag-watchdog">Board-Level</span>
+          <span class="tag tag-watchdog">Forensic Audit</span>
+        </div>
+        <div class="info-row"><span class="info-label">Independence:</span><span class="info-val">Reports directly to Board, NOT to Vitti — protects integrity of investigations</span></div>
+        <div class="info-row"><span class="info-label">Staff:</span><span class="info-val">Forensic Auditors (Boggs, Wilson), Special Investigators (Brown, Jones), Compliance Officer (Williams)</span></div>
+        <div class="contracts">
+          <strong>Relevance to NX Investigation</strong>
+          <ul>
+            <li>OIG has authority to investigate procurement fraud, vendor misconduct, sole-source abuse</li>
+            <li>As an independent office, can investigate without Vitti or Jackson interfering</li>
+            <li>Forensic auditors can trace payment flows (Corsa Executive Holdings angle)</li>
+            <li>If a complaint is filed with the OIG, Kakooza's team investigates — not Procurement</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Strategic Questions</strong>
+          <ul>
+            <li>Has any complaint been filed with the OIG regarding NX contracts?</li>
+            <li>Is the OIG aware of the Corsa case (2026-CB)?</li>
+            <li>Would a formal OIG referral be appropriate if plaintiff has evidence of bid rigging?</li>
+          </ul>
+        </div>
+        <div class="contact-row">
+          <span><strong>DPSCD OIG:</strong> detroitk12.org — Office of Inspector General</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYLER TAGAI -->
+    <div class="card" data-tags="tagai physical security engineer internal DPSCD team woznak gibson overlap">
+      <div class="card-header">
+        <div class="avatar" style="background:#ffe0a0; color:#7a4000;">TT</div>
+        <div>
+          <div class="card-name">Tyler Tagai</div>
+          <div class="card-title">Physical Security Engineer</div>
+          <div class="card-dept">Reports to: Joseph Hilliard → Nicole Cummings → Machion Jackson</div>
+        </div>
+      </div>
+      <div class="priority-strip p-high">🟡 High Priority — DPSCD Internal Security Team vs. NX Overlap</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-conflict">Internal vs. External Conflict</span>
+          <span class="tag tag-insider">In-House Capability</span>
+        </div>
+        <div class="info-row"><span class="info-label">Team:</span><span class="info-val">With Robert Woznak (Physical Security Engineer) and George Robert Gibson (Physical Security Technician)</span></div>
+        <div class="info-row"><span class="info-label">Reports to:</span><span class="info-val">Joseph Hilliard, Executive Director of Technology Infrastructure</span></div>
+        <div class="contracts">
+          <strong>Relevance to NX Investigation</strong>
+          <ul>
+            <li>DPSCD employs THREE full-time physical security staff doing the same work NX billed millions for</li>
+            <li>Tagai, Woznak, and Gibson are internal AMAG, Honeywell, HID system experts</li>
+            <li>Their presence raises question: why was NX needed at $302K + $320K + $311K + $324K per school?</li>
+            <li>NX listed NO subcontractors — meaning Tagai's team either did the work or NX claimed to do it alone</li>
+          </ul>
+        </div>
+        <div class="questions">
+          <strong>Investigation Questions</strong>
+          <ul>
+            <li>What did Tagai's team actually install vs. what NX billed for?</li>
+            <li>Did DPSCD's internal team and NX work at the same schools at the same time?</li>
+            <li>Was Tagai's team involved in certifying/accepting NX's completed work?</li>
+            <li>Did Tagai raise any concerns about NX work quality or scope overlap?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROBERT WOZNAK -->
+    <div class="card" data-tags="woznak physical security engineer internal DPSCD overlap">
+      <div class="card-header">
+        <div class="avatar" style="background:#ffe0a0; color:#7a4000;">RW</div>
+        <div>
+          <div class="card-name">Robert Woznak</div>
+          <div class="card-title">Physical Security Engineer</div>
+          <div class="card-dept">Reports to: Joseph Hilliard (same chain as Tagai)</div>
+        </div>
+      </div>
+      <div class="priority-strip p-medium">🟡 Medium — Internal Security Engineer, NX Overlap</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-conflict">In-House Capability</span>
+          <span class="tag tag-insider">Same Role as NX Work</span>
+        </div>
+        <div class="info-row"><span class="info-label">Team:</span><span class="info-val">Works alongside Tyler Tagai and George Gibson under Hilliard</span></div>
+        <div class="contracts">
+          <strong>Relevance</strong>
+          <ul>
+            <li>Second of three internal DPSCD physical security engineers</li>
+            <li>Org chart confirmed under Department of Technology Infrastructure, Physical Security sub-team</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAISHA PARHAM -->
+    <div class="card" data-tags="maisha parham procurement project manager day to day bids">
+      <div class="card-header">
+        <div class="avatar" style="background:#f0f4ff; color:#1e3a7a;">MP</div>
+        <div>
+          <div class="card-name">Maisha Parham</div>
+          <div class="card-title">Project Manager — Division of Procurement</div>
+          <div class="card-dept">Reports to: Ernest Fair → Jeremy Vidito → Vitti</div>
+        </div>
+      </div>
+      <div class="priority-strip p-info">🔵 Operational — Day-to-Day Procurement Contact</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-insider">Named on Bid Forms</span>
+          <span class="tag tag-insider">Day-to-Day Contact</span>
+        </div>
+        <div class="info-row"><span class="info-label">Note:</span><span class="info-val">Project Manager, NOT Director. Ernest Fair is the decision-maker above her.</span></div>
+        <div class="info-row"><span class="info-label">Scope:</span><span class="info-val">Also handles FMP (Facility Master Plan) construction RFPs, roofing, building envelope</span></div>
+        <div class="contracts">
+          <strong>NX Contract Connection</strong>
+          <ul>
+            <li>Listed as attention/contact on NX bid forms (26-0317, 26-0322)</li>
+            <li>Manages procurement documentation but does not make award decisions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- NICOLE CUMMINGS -->
+    <div class="card" data-tags="nicole cummings assistant superintendent technology operations hilliard reports">
+      <div class="card-header">
+        <div class="avatar" style="background:#e8d8ff; color:#4a1a7a;">NC</div>
+        <div>
+          <div class="card-name">Nicole Cummings</div>
+          <div class="card-title">Assistant Superintendent — Technology</div>
+          <div class="card-dept">Reports to: Machion Jackson → Vitti</div>
+        </div>
+      </div>
+      <div class="priority-strip p-info">🔵 Oversight Layer — Hilliard's Direct Boss</div>
+      <div class="card-body">
+        <div class="tags">
+          <span class="tag tag-approver">Technology Division Head</span>
+          <span class="tag tag-insider">Hilliard Reports to Her</span>
+        </div>
+        <div class="info-row"><span class="info-label">Oversees:</span><span class="info-val">All of DPSCD Technology: Instructional Tech, Client Services, Business Solutions, Field Services, Infrastructure (Hilliard)</span></div>
+        <div class="info-row"><span class="info-label">Direct reports:</span><span class="info-val">Tonia Gilliam (Asst. Director), Blair Ellison (IT PM), Kovone Hunt (PM)</span></div>
+        <div class="contracts">
+          <strong>Relevance</strong>
+          <ul>
+            <li>As Hilliard's supervisor, Cummings would have approved his recommendations for NX contracts</li>
+            <li>Would have been aware of the physical security team vs. NX scope overlap</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PATTERN SUMMARY -->
+<div class="section">
+  <div class="section-title">🚨 Key Patterns &amp; Red Flags</div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; margin-bottom:28px;">
+
+    <div style="background:#fff; border:1px solid #f0c0a0; border-left:4px solid #e06000; border-radius:8px; padding:14px 16px;">
+      <div style="font-size:11px; font-weight:800; color:#8a3000; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">🔴 Red Flag 1 — Internal vs. External Overlap</div>
+      <div style="font-size:11px; color:#3a1a00; line-height:1.7;">DPSCD employs Tyler Tagai, Robert Woznak, and George Gibson as full-time Physical Security Engineers under Joseph Hilliard. Nerds Express simultaneously received $1.2M+ in security installation contracts — with zero subcontractors listed — for the same type of work. Either DPSCD's own team was sitting idle, or NX and internal staff were doing duplicate work.</div>
+    </div>
+
+    <div style="background:#fff; border:1px solid #f0c0a0; border-left:4px solid #e06000; border-radius:8px; padding:14px 16px;">
+      <div style="font-size:11px; font-weight:800; color:#8a3000; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">🔴 Red Flag 2 — Single Point of Recommendation</div>
+      <div style="font-size:11px; color:#3a1a00; line-height:1.7;">Joseph Hilliard appears as the IT department contact on EVERY Nerds Express contract AND on contracts for other DPSCD tech vendors (Sound Planning, People Driven Technology, Merit Network). One person controlling recommendations across all IT and security vendor awards is a concentration-of-authority risk.</div>
+    </div>
+
+    <div style="background:#fff; border:1px solid #f0c0a0; border-left:4px solid #e06000; border-radius:8px; padding:14px 16px;">
+      <div style="font-size:11px; font-weight:800; color:#8a3000; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">🔴 Red Flag 3 — $15.3M Bypassed the Superintendent</div>
+      <div style="font-size:11px; color:#3a1a00; line-height:1.7;">The $15.3M cooperative device contract (26-0350) used the OMNIA/Lenovo mechanism, which does not require the Superintendent's signature. This likely means Ernest Fair (Procurement) and/or Joseph Hilliard (IT) authorized a $15.3M award to Nerds Express — an unusual scale for a small security company — without Vitti signing his name to it.</div>
+    </div>
+
+    <div style="background:#fff; border:1px solid #f0c0a0; border-left:4px solid #e06000; border-radius:8px; padding:14px 16px;">
+      <div style="font-size:11px; font-weight:800; color:#8a3000; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">🔴 Red Flag 4 — Zero Subcontractors + Large Scope</div>
+      <div style="font-size:11px; color:#3a1a00; line-height:1.7;">Every Nerds Express contract has the Principal Subcontractors section blank — no legal names, no proposed work. For multi-hundred-thousand-dollar security installations covering access control, intercoms, metal detectors, security panels, and alarm integration, a small 25-person company claiming to do 100% in-house is implausible without explanation.</div>
+    </div>
+
+    <div style="background:#fff; border:1px solid #c0d8f0; border-left:4px solid #2a5ccf; border-radius:8px; padding:14px 16px;">
+      <div style="font-size:11px; font-weight:800; color:#1a3a7a; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">🔵 Oversight Path — OIG is Independent</div>
+      <div style="font-size:11px; color:#0a1a3a; line-height:1.7;">Inspector General Bernadette Kakooza reports to the Board of Education, not to Vitti. Her office has forensic auditors and special investigators. If there is evidence of bid manipulation, payment flow irregularities (Corsa), or false subcontractor certifications, a formal OIG referral bypasses the Vitti/Jackson chain entirely.</div>
+    </div>
+
+  </div>
+</div>
+
+<div style="padding:0 36px 24px;">
+  <a href="https://stallingsderrick-maker.github.io/ace-uprep-portal/intel_index.html" class="back-link" target="_blank">← Back to Master Index</a>
+  &nbsp;&nbsp;
+  <a href="https://stallingsderrick-maker.github.io/ace-uprep-portal/barlow_mindmap.html" class="back-link" style="background:#5a2277;" target="_blank">🕸️ Barlow Mind Map</a>
+  &nbsp;&nbsp;
+  <a href="https://stallingsderrick-maker.github.io/ace-uprep-portal/nx_employee_tracker.html" class="back-link" style="background:#0a6060;" target="_blank">👥 NX Employee Tracker</a>
+</div>
+
+<div class="footer">
+  💎 Crystal Intelligence Division &nbsp;|&nbsp; DPSCD FY26 Org Chart (Feb 2026 edition) &nbsp;|&nbsp; Contract PDFs 26-0317 &amp; 26-0322 (May 2026) &nbsp;|&nbsp; Confidential — Do Not Distribute &nbsp;|&nbsp; Dec 17, 2026
+</div>
+
+<script>
+function filterCards() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  document.querySelectorAll('.card').forEach(c => {
+    c.style.display = (c.dataset.tags + ' ' + c.textContent).toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
